@@ -33,9 +33,11 @@ export function LoginPage() {
 
     try {
       if (mode === 'signin') {
-        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
         if (signInError) throw signInError
-        navigate(destination(), { replace: true })
+        const isLandlord =
+          role === 'landlord' || data.user?.user_metadata?.role === 'landlord'
+        navigate(next || (isLandlord ? '/dashboard' : '/'), { replace: true })
       } else {
         if (fullName.trim().length < 2) throw new Error('Please enter your full name.')
         if (password.length < 6) throw new Error('Use at least 6 characters for your password.')

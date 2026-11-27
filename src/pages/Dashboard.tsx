@@ -228,7 +228,7 @@ export function DashboardPage() {
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
                     <div className="flex items-center gap-3 text-[11px] font-semibold text-muted">
                       <span className="flex items-center gap-1">
-                        <Eye size={13} /> {listing.views} views
+                        <Eye size={13} /> {listing.views} {listing.views === 1 ? 'view' : 'views'}
                       </span>
                       <span>Updated {timeAgo(listing.updated_at)}</span>
                       <span>{listing.listing_photos?.length ?? 0} photos</span>

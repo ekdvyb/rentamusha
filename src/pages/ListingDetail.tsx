@@ -506,9 +506,11 @@ export function ListingDetailPage() {
             <div className="mt-4 flex items-center justify-between border-t border-black/5 pt-4 text-[11px] font-semibold text-muted">
               <span className="flex items-center gap-1.5">
                 <Sparkles size={12} className="text-gold-500" />
-                Renewed {timeAgo(listing.last_renewed_at)}
+                Listed {timeAgo(listing.created_at)}
               </span>
-              <span>{listing.views} views</span>
+              <span>
+                {listing.views} {listing.views === 1 ? 'view' : 'views'}
+              </span>
             </div>
           </div>
 
