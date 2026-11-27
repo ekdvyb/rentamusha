@@ -1,6 +1,6 @@
 # Google Play data safety answers
 
-These answers describe the current RentaMusha app. Data lives in Supabase for authentication, database and photo storage. The website is served by GitHub Pages. The agent registry is part of the same service.
+These answers describe the current RentaMusha app. Data lives in Supabase for authentication, database and photo storage. The website is served from secure static hosting. The agent registry is part of the same service.
 
 ## Data collected and shared
 

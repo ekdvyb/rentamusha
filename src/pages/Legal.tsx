@@ -47,7 +47,7 @@ export function LegalPage() {
             We collect your name, email, phone and WhatsApp number so tenants, buyers, landlords and
             sellers can contact each other. Phone numbers and street addresses are hidden from the
             public and shown only to signed-in users. We do not sell your data. We use Supabase for
-            authentication, database and photo storage, and GitHub Pages to serve the site.
+            authentication, database and photo storage, and secure static hosting to serve the site.
           </p>
           <p className="mt-2">
             If you ask us to call you back about listing or selling a property, we also store the

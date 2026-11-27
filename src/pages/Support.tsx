@@ -29,7 +29,7 @@ export function SupportPage() {
           {
             icon: <Sparkles size={18} />,
             title: 'Hosting and database',
-            body: 'Supabase and GitHub Pages keep the site online.'
+            body: 'Supabase and secure hosting keep the site online.'
           },
           {
             icon: <Smartphone size={18} />,

@@ -513,7 +513,7 @@ export function AdminPage() {
               </p>
               <p>
                 <strong className="text-green-950">Hosting.</strong> This build can go to GitHub
-                Pages or any static host. When you move to a custom domain, keep HTTPS and update
+                Cloudflare Pages or any static HTTPS host. When you move to a custom domain, keep HTTPS and update
                 the Supabase redirect URLs.
               </p>
             </div>

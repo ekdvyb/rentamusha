@@ -48,7 +48,7 @@ export function ConfigNotice() {
           Add <code className="rounded bg-sand px-1.5 py-0.5 text-xs">VITE_SUPABASE_URL</code> and{' '}
           <code className="rounded bg-sand px-1.5 py-0.5 text-xs">VITE_SUPABASE_ANON_KEY</code> to a
           local <code className="rounded bg-sand px-1.5 py-0.5 text-xs">.env.local</code> file, then
-          restart the dev server. On GitHub Pages the values come from repository variables.
+          restart the dev server. On hosted builds the values are set in the hosting provider's environment settings.
         </p>
         <p className="mt-3 text-xs text-muted">See README.md → Local setup.</p>
       </div>

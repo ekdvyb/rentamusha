@@ -2,7 +2,7 @@
 
 A free, owner-first property marketplace for Harare, Zimbabwe. Landlords list directly, tenants contact the owner, and dubious middlemen with hidden markups are kept out. Every listing is checked by a person.
 
-The site is a static **Vite + React + Tailwind** app deployed to **GitHub Pages**, backed by **Supabase** for authentication, Postgres, photo storage and realtime chat.
+The source repo is private. The site is a static **Vite + React + Tailwind** app deployed to **Cloudflare Pages**, backed by **Supabase** for authentication, Postgres, photo storage and realtime chat.
 
 > **Pilot status:** Harare only, free for landlords and tenants. No paywall, no commission and no hidden fees. Only the owner or a registered agent with a written mandate may list. Optional donations keep the site running.
 
@@ -51,11 +51,11 @@ The site is a static **Vite + React + Tailwind** app deployed to **GitHub Pages*
 | --- | --- |
 | Frontend | React 18, TypeScript, Vite 6 |
 | Styling | Tailwind CSS, Manrope variable font |
-| Routing | React Router `HashRouter` (GitHub Pages friendly) |
+| Routing | React Router `HashRouter` (works on static hosts without rewrites) |
 | Maps | Leaflet + OpenStreetMap |
 | Icons | Lucide |
 | Auth & data | Supabase (Auth, Postgres, Storage, Realtime) |
-| Hosting | GitHub Pages via GitHub Actions |
+| Hosting | Cloudflare Pages (direct upload with Wrangler) |
 | PWA | `vite-plugin-pwa` (installable, offline shell) |
 | Android | Capacitor 8, signed AAB and APK, package `com.rentamusha.app` |
 
@@ -143,7 +143,7 @@ In **Authentication → URL Configuration**:
 - **Site URL:** `https://rentamusha.co.zw/`
 - **Redirect URLs:**
   - `https://rentamusha.co.zw/**`
-  - `https://ekdvyb.github.io/rentamusha/**` (keep while the Pages URL still resolves)
+  - `https://rentamusha.pages.dev/**` (live Cloudflare Pages URL)
   - `http://localhost:5173/**`
 
 In **Authentication → Providers → Email**, enable email/password. For a smooth pilot, enable **Confirm email** off (auto-confirm) or configure SMTP before launch.
@@ -155,7 +155,7 @@ Google sign-in is optional. To enable it:
    `https://YOUR-PROJECT.supabase.co/auth/v1/callback`
 3. Paste the client ID and secret into **Authentication → Providers → Google**.
 4. Add your site and localhost URLs to the Google authorised JavaScript origins.
-5. Set the `VITE_GOOGLE_AUTH` repository variable to `true` (or `VITE_GOOGLE_AUTH=true` in `.env.local`) and redeploy.
+5. Set `VITE_GOOGLE_AUTH=true` in the build environment (or in the ignored `.env.local`) and redeploy.
 
 Until step 5 the Google button stays hidden, so nobody is sent to a “provider not enabled” error page. Email/password sign-in works without it.
 
@@ -208,42 +208,44 @@ No manual bucket setup is required.
 
 ---
 
-## Deploy to GitHub Pages
+## Deploy to Cloudflare Pages
 
-The workflow is in `.github/workflows/deploy.yml`.
+The GitHub repository is private. Deployment is a direct upload of the built `dist` folder, so the source is not exposed by a Git integration.
 
-**Current state:** the site is live at https://ekdvyb.github.io/rentamusha/ while DNS for `rentamusha.co.zw` is still being arranged. The canonical URL in app copy, SEO tags, store listings and marketing remains `https://rentamusha.co.zw/`. Keep `VITE_BASE` at `/rentamusha/` until the custom domain serves the site, then set it to `/` and redeploy.
+**Current state:** the site is live at https://rentamusha.pages.dev/ while DNS for `rentamusha.co.zw` is still being arranged. The canonical URL in app copy, SEO tags, store listings and marketing remains `https://rentamusha.co.zw/`. `VITE_BASE` is `/`.
 
-### 1. Add repository variables
+### 1. Set build values locally
 
-In **GitHub → Settings → Secrets and variables → Actions → Variables**, add:
-
-| Variable | Value |
-| --- | --- |
-| `VITE_SUPABASE_URL` | `https://YOUR-PROJECT.supabase.co` |
-| `VITE_SUPABASE_ANON_KEY` | your anon key |
-| `VITE_BASE` | `/rentamusha/` |
-| `VITE_GOOGLE_AUTH` | `true` only after Google is configured (optional) |
-
-`VITE_BASE` currently matches the repository name so assets load at the Pages path. When the custom domain is live, set it to `/`. If asset URLs start with `/assets/` while using the Pages path, the app will look blank. They must start with `/rentamusha/assets/`.
-
-### 2. Enable Pages
-
-In **GitHub → Settings → Pages**, set **Source** to **GitHub Actions**.
-
-### 3. Push to `main`
+Create `.env.local` (ignored by git) with:
 
 ```bash
-git add .
-git commit -m "Launch RentaMusha landlord pilot"
-git push origin main
+VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_BASE=/
+VITE_GOOGLE_AUTH=false
 ```
 
-The workflow installs dependencies, builds the site and deploys the `dist` folder. The live URL is:
+Never put the service-role key in this file. Vite compiles these values into the static assets, so only public values belong here.
+
+### 2. Deploy
+
+```bash
+npm install
+npm run deploy:cloudflare
+```
+
+That builds the app and uploads `dist` to the existing Cloudflare Pages project `rentamusha` on the `main` branch. Cloudflare serves the current deployment at:
 
 ```
-https://YOUR-GITHUB-USERNAME.github.io/rentamusha/
+https://rentamusha.pages.dev/
 ```
+
+### 3. Verify and connect a custom domain
+
+1. Open `https://rentamusha.pages.dev/#/login` and confirm the page and assets load.
+2. Keep `https://rentamusha.pages.dev/**` in the Supabase redirect allowlist.
+3. When ready, add `rentamusha.co.zw` as a custom domain in the Cloudflare Pages dashboard and point DNS at the project.
+4. Add `https://rentamusha.co.zw/**` to the Supabase redirect allowlist and redeploy. Keep HTTPS enforced.
 
 ---
 
@@ -251,7 +253,7 @@ https://YOUR-GITHUB-USERNAME.github.io/rentamusha/
 
 ```
 rentamusha/
-├─ .github/workflows/deploy.yml   # GitHub Pages build + deploy
+├─ docs/                        # setup, admin and release documentation
 ├─ public/                        # brand assets, PWA icons, OG image
 ├─ scripts/seed.mjs               # bootstrap the admin account
 ├─ src/
@@ -364,7 +366,7 @@ tenant referrals, landlords, reports and donations.
   before verifying an agent, review tenant referrals, resolve reports, work leads and manage
   donations. The Landlords tab also has role and ban controls. Ban flags are private and only
   visible to admins.
-- **Hosting:** This build works on GitHub Pages or any static HTTPS host. When you move to a
+- **Hosting:** This build works on Cloudflare Pages or any static HTTPS host. When you move to a
   custom domain, add the new URL to the Supabase redirect allowlist and update `VITE_SITE_URL`
   before building.
 
@@ -381,6 +383,7 @@ and confirm the Supabase redirect URLs.
 | `npm run typecheck` | TypeScript checks |
 | `npm run build` | Typecheck + production build |
 | `npm run preview` | Preview the production build |
+| `npm run deploy:cloudflare` | Build and upload `dist` to Cloudflare Pages |
 | `npm run seed` | Create/update the admin account (requires service-role env vars) |
 | `npm run build:mobile` | Build web assets with base `/` and sync them into Android |
 | `npm run android:build` | Build signed release AAB and APK |
@@ -390,7 +393,7 @@ and confirm the Supabase redirect URLs.
 
 ## Configuration notes
 
-- **Base path:** `VITE_BASE` controls Vite’s `base`. GitHub Pages project sites need `/<repo>/`; local dev uses `/`.
+- **Base path:** `VITE_BASE` controls Vite’s `base`. Cloudflare Pages and custom domains use `/`; local dev uses `/` too.
 - **Auth redirects:** the app uses PKCE and stores the intended return path in `sessionStorage` under `rentamusha:returnTo`, so Google OAuth returns cleanly to a hash route.
 - **Photos:** compressed to WebP in the browser before upload (`browser-image-compression`). Max 16 per listing, max 0.5 MB / 1600 px.
 - **Maps:** OpenStreetMap tiles via Leaflet. Exact pins are only shown to signed-in users; public pages use an approximate suburb pin.
@@ -433,7 +436,7 @@ The Play Store listing copy, screenshots, data-safety answers and release checkl
 - [ ] Confirm the founder phone/email in `src/lib/content.ts` and keep payment details outside the repo.
 - [ ] Configure SMTP and turn email confirmation back on.
 - [ ] Review the Terms, Privacy and landlord rules with a Zimbabwean lawyer.
-- [ ] Keep the `rentamusha.co.zw` DNS pointed at GitHub Pages and keep `VITE_BASE=/` in the repository variables.
+- [ ] Point the `rentamusha.co.zw` DNS at the Cloudflare Pages project and keep `VITE_BASE=/` in the build environment.
 - [ ] Seed the first real listings with landlord consent. No stock photos.
 - [ ] Set up a moderation rota for reports, leads and written owner mandates. Do not verify an agent without seeing the mandate.
 - [ ] Upload the AAB, screenshots, icon and feature graphic in Play Console.
