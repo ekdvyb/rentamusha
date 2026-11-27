@@ -5,6 +5,11 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 export const isSupabaseConfigured = Boolean(url && anonKey)
 
+// Google sign-in only appears once the provider is configured in Supabase and
+// this flag is turned on at build time. Until then the button is hidden rather
+// than sending people to a provider error page.
+export const googleAuthEnabled = import.meta.env.VITE_GOOGLE_AUTH === 'true'
+
 if (!isSupabaseConfigured) {
   console.warn(
     'Supabase is not configured. Copy .env.example to .env.local and add your project URL and anon key.'

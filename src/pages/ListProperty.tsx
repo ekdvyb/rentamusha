@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { SITE } from '../lib/content'
+import { googleAuthEnabled } from '../lib/supabase'
 import { LandlordLeadForm } from '../components/LandlordLeadForm'
 
 const included = [
@@ -55,7 +56,7 @@ const included = [
 const steps = [
   {
     title: 'Create your account',
-    body: 'Sign up with email or Google, add your name and a phone number tenants can reach you on.'
+    body: `Sign up with ${googleAuthEnabled ? 'email or Google' : 'email'}, add your name and a phone number tenants can reach you on.`
   },
   {
     title: 'Add the property',

@@ -76,6 +76,7 @@ Fill in the Supabase project URL and **anon** key:
 VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 VITE_BASE=/
+VITE_GOOGLE_AUTH=false
 ```
 
 The anon key is designed to be public. RLS protects the data.
@@ -136,6 +137,9 @@ Google sign-in is optional. To enable it:
    `https://YOUR-PROJECT.supabase.co/auth/v1/callback`
 3. Paste the client ID and secret into **Authentication → Providers → Google**.
 4. Add your site and localhost URLs to the Google authorised JavaScript origins.
+5. Set the `VITE_GOOGLE_AUTH` repository variable to `true` (or `VITE_GOOGLE_AUTH=true` in `.env.local`) and redeploy.
+
+Until step 5 the Google button stays hidden, so nobody is sent to a “provider not enabled” error page. Email/password sign-in works without it.
 
 ### 4. Bootstrap the admin account
 
@@ -176,6 +180,7 @@ In **GitHub → Settings → Secrets and variables → Actions → Variables**, 
 | `VITE_SUPABASE_URL` | `https://YOUR-PROJECT.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | your anon key |
 | `VITE_BASE` | `/rentamusha/` |
+| `VITE_GOOGLE_AUTH` | `true` only after Google is configured (optional) |
 
 `VITE_BASE` must match the repository name. For a custom domain, set it to `/`.
 

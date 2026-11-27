@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ArrowRight, BadgeCheck, Loader2, Lock, ShieldCheck } from 'lucide-react'
-import { isSupabaseConfigured, siteUrl, supabase } from '../lib/supabase'
+import { isSupabaseConfigured, googleAuthEnabled, siteUrl, supabase } from '../lib/supabase'
 import { rememberReturnTo } from '../lib/auth'
 import { safeError } from '../lib/format'
 import { Logo } from '../components/Logo'
@@ -272,15 +272,19 @@ export function LoginPage() {
             </button>
           </form>
 
-          <div className="my-5 flex items-center gap-3">
-            <span className="h-px flex-1 bg-black/10" />
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted">or</span>
-            <span className="h-px flex-1 bg-black/10" />
-          </div>
+          {googleAuthEnabled && (
+            <>
+              <div className="my-5 flex items-center gap-3">
+                <span className="h-px flex-1 bg-black/10" />
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted">or</span>
+                <span className="h-px flex-1 bg-black/10" />
+              </div>
 
-          <button type="button" onClick={() => void google()} className="btn-outline w-full" disabled={busy}>
-            <GoogleIcon /> Continue with Google
-          </button>
+              <button type="button" onClick={() => void google()} className="btn-outline w-full" disabled={busy}>
+                <GoogleIcon /> Continue with Google
+              </button>
+            </>
+          )}
 
           <Link
             to="/list-your-property"

@@ -36,6 +36,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_BASE: ${{ vars.VITE_BASE || '/rentamusha/' }}
+          VITE_GOOGLE_AUTH: ${{ vars.VITE_GOOGLE_AUTH || 'false' }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

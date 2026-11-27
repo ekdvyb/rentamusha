@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { fetchFeatured, fetchStats } from '../lib/api'
 import { HARARE_SUBURBS, SITE } from '../lib/content'
+import { googleAuthEnabled } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import type { ListingPublic } from '../lib/types'
 import { LandlordLeadForm } from '../components/LandlordLeadForm'
@@ -50,7 +51,7 @@ const benefits = [
 const steps = [
   {
     title: 'Create your free account',
-    body: 'Sign up with email or Google. It takes about two minutes and costs nothing.'
+    body: `Sign up with ${googleAuthEnabled ? 'email or Google' : 'email'}. It takes about two minutes and costs nothing.`
   },
   {
     title: 'Add your property',
