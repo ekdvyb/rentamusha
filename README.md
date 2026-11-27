@@ -139,9 +139,10 @@ Migrations live in `supabase/migrations/`:
 
 In **Authentication → URL Configuration**:
 
-- **Site URL:** `https://YOUR-GITHUB-USERNAME.github.io/rentamusha/`
+- **Site URL:** `https://rentamusha.co.zw/`
 - **Redirect URLs:**
-  - `https://YOUR-GITHUB-USERNAME.github.io/rentamusha/`
+  - `https://rentamusha.co.zw/**`
+  - `https://ekdvyb.github.io/rentamusha/**` (keep while the Pages URL still resolves)
   - `http://localhost:5173/**`
 
 In **Authentication → Providers → Email**, enable email/password. For a smooth pilot, enable **Confirm email** off (auto-confirm) or configure SMTP before launch.
@@ -364,7 +365,7 @@ and confirm the Supabase redirect URLs.
 - **Auth redirects:** the app uses PKCE and stores the intended return path in `sessionStorage` under `rentamusha:returnTo`, so Google OAuth returns cleanly to a hash route.
 - **Photos:** compressed to WebP in the browser before upload (`browser-image-compression`). Max 16 per listing, max 0.5 MB / 1600 px.
 - **Maps:** OpenStreetMap tiles via Leaflet. Exact pins are only shown to signed-in users; public pages use an approximate suburb pin.
-- **Donations:** `src/lib/content.ts` has the live EcoCash number (0772527284) and Steward Bank accounts (USD 1037650621, ZWG 2002291589) in Elvis Kwaramba's name. Check them before publishing a new release.
+- **Donations:** the Support page opens the EcoCash USSD menu and shares payment details privately on request. No phone number or bank account is printed in the app or committed to this repository. Keep payment details in your password manager and rotate them if they are ever exposed.
 - **Legal:** the Terms/Privacy page is a practical pilot draft, not legal advice. Have it reviewed for Zimbabwe before scaling.
 
 ---
@@ -400,10 +401,10 @@ The Play Store listing copy, screenshots, data-safety answers and release checkl
 
 ## Before a public launch
 
-- [ ] Confirm the founder phone/email and donation details in `src/lib/content.ts`.
+- [ ] Confirm the founder phone/email in `src/lib/content.ts` and keep payment details outside the repo.
 - [ ] Configure SMTP and turn email confirmation back on.
 - [ ] Review the Terms, Privacy and landlord rules with a Zimbabwean lawyer.
-- [ ] Add a real custom domain and update `VITE_BASE`, canonical URL and Supabase redirect URLs.
+- [ ] Keep the `rentamusha.co.zw` DNS pointed at GitHub Pages and keep `VITE_BASE=/` in the repository variables.
 - [ ] Seed the first real listings with landlord consent. No stock photos.
 - [ ] Set up a moderation rota for reports, leads and written owner mandates. Do not verify an agent without seeing the mandate.
 - [ ] Upload the AAB, screenshots, icon and feature graphic in Play Console.

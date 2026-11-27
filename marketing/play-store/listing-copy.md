@@ -18,7 +18,7 @@ Browse Harare rentals as listings are published. Sign in to contact a landlord o
 
 RentaMusha is owner-first. Only owners or registered agents with a written owner mandate may list. Admin verifies agents only after confirming the owner mandate. A listing that is false, or an agent mandate that cannot be shown, is removed. Legitimate agents with a proper written mandate are welcome.
 
-Agents can register at https://ekdvyb.github.io/rentamusha/#/agents. They provide their owner mandate and landlord details. After an admin confirms the owner mandate, the agent gets a verification code. Tenants can look up an agent by phone number or code to see whether the agent is verified and linked to an owner. Public lookup does not reveal the owner's phone number. A verified agent means the mandate was confirmed. It is not a guarantee of a particular house.
+Agents can register at https://rentamusha.co.zw/#/agents. They provide their owner mandate and landlord details. After an admin confirms the owner mandate, the agent gets a verification code. Tenants can look up an agent by phone number or code to see whether the agent is verified and linked to an owner. Public lookup does not reveal the owner's phone number. A verified agent means the mandate was confirmed. It is not a guarantee of a particular house.
 
 We are targeting dubious WhatsApp viewing groups that ask for viewing fees or hide who has authority to let. If someone asks you to pay just to view a house, do not pay. Legitimate agents with a written mandate are welcome, and WhatsApp is fine for viewings that have been agreed through a checked listing.
 
@@ -26,11 +26,11 @@ Every listing is checked by a person before it appears in search. Phone numbers 
 
 The app uses the same account and data as the RentaMusha website. It is not a separate marketplace.
 
-RentaMusha is free to use. Optional support is available on the website support page. Donations are voluntary and do not buy a better listing.
+RentaMusha is free to use. Optional support is available on the website support page. The support page opens the EcoCash menu and shares payment details privately on request. No bank account or payment number is printed on screen. Donations are voluntary and do not buy a better listing.
 
-Website: https://ekdvyb.github.io/rentamusha/
-Terms, privacy and listing rules: https://ekdvyb.github.io/rentamusha/#/legal
-Agent registry and lookup: https://ekdvyb.github.io/rentamusha/#/agents
+Website: https://rentamusha.co.zw/
+Terms, privacy and listing rules: https://rentamusha.co.zw/#/legal
+Agent registry and lookup: https://rentamusha.co.zw/#/agents
 
 ## Keywords
 
@@ -56,16 +56,17 @@ Harare rentals, direct. List free, talk to signed-in tenants, and keep your phon
 Use these only with screenshots taken from the real app.
 
 1. Start here: browse Harare rentals as listings are published.
-2. Sign in before contact, so landlord details are not open to everyone.
+2. Agents register with an owner mandate and get a verification code after admin confirmation.
 3. List your own property directly, with no listing fee and no commission.
-4. Agents register with an owner mandate and get a verification code after admin confirmation.
-5. Tenants look up an agent by phone or code. The owner's phone stays private.
-6. Do not pay just to view a house. Report dubious viewing groups that charge before a viewing.
-7. Every listing is checked by a person, and reports are reviewed by a person.
+4. Know a good tenant? Recommend them privately, with their permission.
+5. Search by suburb. Only real, checked listings are published.
+6. Sign in before contact, so landlord details are not open to everyone.
+7. Do not pay just to view a house. Read the safety guide before you go.
+8. Optional support opens EcoCash. No bank account or payment number is printed on screen.
 
 ## Support and legal links for the store listing
 
-- Website: https://ekdvyb.github.io/rentamusha/
-- Privacy policy: https://ekdvyb.github.io/rentamusha/#/legal
-- Agent registry and lookup: https://ekdvyb.github.io/rentamusha/#/agents
-- Support: https://ekdvyb.github.io/rentamusha/#/support
+- Website: https://rentamusha.co.zw/
+- Privacy policy: https://rentamusha.co.zw/#/legal
+- Agent registry and lookup: https://rentamusha.co.zw/#/agents
+- Support: https://rentamusha.co.zw/#/support

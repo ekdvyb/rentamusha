@@ -1023,7 +1023,7 @@ export function AdminPage() {
             <EmptyState
               icon={<HandHeart size={24} />}
               title="No donations recorded"
-              body="Donations submitted through the Support page will appear here."
+              body="Support records added by the team will appear here."
             />
           ) : (
             donations.map((donation) => (

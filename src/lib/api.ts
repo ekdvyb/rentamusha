@@ -363,23 +363,6 @@ export async function submitReport(input: {
   if (error) throw error
 }
 
-export async function submitDonation(input: {
-  name: string
-  amount: number | null
-  reference: string
-  message: string
-}) {
-  const { error } = await supabase.from('donations').insert({
-    name: input.name || null,
-    amount: input.amount,
-    reference: input.reference || null,
-    message: input.message || null,
-    currency: 'USD',
-    status: 'pending'
-  })
-  if (error) throw error
-}
-
 export async function fetchStats() {
   const [homes, landlords] = await Promise.all([
     supabase.from('listings_public').select('id', { count: 'exact', head: true }),

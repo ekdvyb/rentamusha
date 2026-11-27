@@ -20,26 +20,25 @@ Use this before each Google Play upload. Do not commit, push or publish from thi
 - Keywords: copy from `marketing/play-store/listing-copy.md`
 - Feature bullets: use the four bullets in `marketing/play-store/listing-copy.md`
 - Release notes: copy from `marketing/play-store/listing-copy.md`
-- Website: https://ekdvyb.github.io/rentamusha/
-- Privacy policy URL: https://ekdvyb.github.io/rentamusha/#/legal
-- Agent registry and lookup: https://ekdvyb.github.io/rentamusha/#/agents
-- Support URL: https://ekdvyb.github.io/rentamusha/#/support
+- Website: https://rentamusha.co.zw/
+- Privacy policy URL: https://rentamusha.co.zw/#/legal
+- Agent registry and lookup: https://rentamusha.co.zw/#/agents
+- Support URL: https://rentamusha.co.zw/#/support
 
 ## 3. Graphics and screenshots
 
 - Feature graphic: upload `marketing/store/feature-graphic.png`, 1024x500
 - App icon: use the existing 512 px icon from `rentamusha/public/icons/icon-512.png`, or the matching Android launcher icon
-- Phone screenshots: eight pre-existing captures are in `marketing/store/screenshots/` as `01-home.png` through `08-support.png`, all 1080x1920. Check each one before upload. Use only screenshots from the real app.
+- Phone screenshots: eight fresh captures are in `marketing/store/screenshots/`, all 1080x1920. They show Home, agent check, List your property, tenant recommendations, Search, sign in, Safety and Support. Check each one before upload.
 - Do not use stock house photos, demo listings, invented prices or fake user quotes
-- If any existing screenshot shows demo houses or invented listing data, replace it with a fresh real-app screenshot
+- Do not replace a screenshot with an image that shows a payment number or bank account
 - Suggested screenshot captions are in `marketing/play-store/listing-copy.md`. Use captions that cover agent registration, lookup by phone or code, and not paying to view a house.
-- If screenshots do not show the agent registry, take a fresh real-app screenshot of the registry or lookup screen before upload
 - Social and landlord graphics are not Play Store screenshots
 
 ## 4. Data safety
 
 - Copy answers from `marketing/play-store/data-safety.md`
-- Declare account details, phone and WhatsApp, listing details and photos, chats, saved listing IDs, optional donation reference, call-back leads and agent registry details
+- Declare account details, phone and WhatsApp, listing details and photos, chats, saved listing IDs, call-back leads and agent registry details
 - Agent registry details include agent name and phone, owner mandate, landlord details supplied with the mandate, verification code and verification status
 - State that data is used to contact counterparties, moderate listings, verify owner mandates, support agent lookup and answer support requests
 - State that public lookup shows verification status and owner link, and does not reveal the owner's phone
@@ -62,7 +61,7 @@ Use this before each Google Play upload. Do not commit, push or publish from thi
 
 ## 6. Agent registry checks
 
-- Confirm the agent registry URL works: https://ekdvyb.github.io/rentamusha/#/agents
+- Confirm the agent registry URL works: https://rentamusha.co.zw/#/agents
 - Confirm agents can register with their owner mandate and landlord details
 - Confirm the verification code is issued only after admin confirms the owner mandate
 - Confirm tenants can look up an agent by phone number or verification code
@@ -75,7 +74,7 @@ Use this before each Google Play upload. Do not commit, push or publish from thi
 
 Publish these instructions in the app, on the legal page and in the Play Console:
 
-To request correction or deletion of your RentaMusha account or agent record, email elviskwaramba@gmail.com or use the contact details at https://ekdvyb.github.io/rentamusha/#/legal. We aim to respond within seven working days. Deleting an account removes the profile, listings and photos. Agent registration details can be corrected or deleted on request. Messages and verification records may be kept for a short period where needed to resolve a report, a mandate dispute or a legal dispute.
+To request correction or deletion of your RentaMusha account or agent record, email elviskwaramba@gmail.com or use the contact details at https://rentamusha.co.zw/#/legal. We aim to respond within seven working days. Deleting an account removes the profile, listings and photos. Agent registration details can be corrected or deleted on request. Messages and verification records may be kept for a short period where needed to resolve a report, a mandate dispute or a legal dispute.
 
 If an in-app delete account action is added later, update this checklist and the legal page before the next release.
 

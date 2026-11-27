@@ -7,19 +7,6 @@ export const SITE = {
     phone: '+263 772 527 284',
     whatsapp: '263772527284',
     email: 'elviskwaramba@gmail.com'
-  },
-  donation: {
-    ecocashName: 'Elvis Kwaramba',
-    ecocashNumber: '0772527284',
-    bankName: 'Steward Bank',
-    bankAccountName: 'Elvis Kwaramba',
-    bankAccounts: [
-      { currency: 'USD', number: '1037650621' },
-      { currency: 'ZWG', number: '2002291589' }
-    ],
-    bankBranch: 'Harare',
-    paynowUrl: '',
-    kofiUrl: ''
   }
 }
 

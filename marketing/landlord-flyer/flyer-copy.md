@@ -28,7 +28,7 @@ RentaMusha is a free rental marketplace for Harare. List directly, set out your 
 
 ### Agent registry
 
-Registered agents can register at https://ekdvyb.github.io/rentamusha/#/agents. They provide their owner mandate and landlord details. Admin verifies an agent only after confirming the owner mandate. The agent then gets a verification code.
+Registered agents can register at https://rentamusha.co.zw/#/agents. They provide their owner mandate and landlord details. Admin verifies an agent only after confirming the owner mandate. The agent then gets a verification code.
 
 Tenants can look up an agent by phone number or code. Lookup shows whether the agent is verified and linked to an owner. Public lookup does not reveal the owner's phone. Verification means the owner mandate was confirmed. It is not a guarantee of a particular house.
 
@@ -38,23 +38,21 @@ Owners may list their own property. Registered agents may list only with a writt
 
 ### Ready to list?
 
-Open https://ekdvyb.github.io/rentamusha/#/list-your-property
+Open https://rentamusha.co.zw/#/list-your-property
 
-Agents: register at https://ekdvyb.github.io/rentamusha/#/agents
+Agents: register at https://rentamusha.co.zw/#/agents
 
 Questions? WhatsApp or call Elvis Kwaramba on +263 772 527 284.
 
 Email: elviskwaramba@gmail.com
 
-Terms, privacy and listing rules: https://ekdvyb.github.io/rentamusha/#/legal
+Terms, privacy and listing rules: https://rentamusha.co.zw/#/legal
 
 ### Optional support
 
 RentaMusha is free to use. Donations are voluntary and do not buy a better listing.
 
-EcoCash: 0772527284, Elvis Kwaramba
-
-Steward Bank: Elvis Kwaramba, USD 1037650621, ZWG 2002291589, Harare
+Use the **Give with EcoCash** button at https://rentamusha.co.zw/#/support. Payment details are shared privately on request and are never printed in public material.
 
 ## WhatsApp or story version
 
@@ -64,9 +62,9 @@ Harare rentals, direct. List directly on RentaMusha. No listing fee. No commissi
 
 Your phone number and street address stay private until a tenant signs in. Every listing is checked by a person. Only owners or registered agents with a written owner mandate may list. False listings and mandates are removed.
 
-Registered agents: register at https://ekdvyb.github.io/rentamusha/#/agents with your owner mandate and landlord details. After admin confirms the mandate, you get a verification code. Tenants can look up an agent by phone or code and see whether the agent is verified and linked to an owner. The owner's phone stays private.
+Registered agents: register at https://rentamusha.co.zw/#/agents with your owner mandate and landlord details. After admin confirms the mandate, you get a verification code. Tenants can look up an agent by phone or code and see whether the agent is verified and linked to an owner. The owner's phone stays private.
 
-List free: https://ekdvyb.github.io/rentamusha/#/list-your-property
+List free: https://rentamusha.co.zw/#/list-your-property
 
 Questions? WhatsApp +263 772 527 284.
 

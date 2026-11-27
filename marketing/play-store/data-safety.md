@@ -11,7 +11,7 @@ These answers describe the current RentaMusha app. Data lives in Supabase for au
 | How is the data used? | To let tenants, landlords and mandated agents contact each other, to show contact details only to signed-in users, to check and moderate listings, to verify agents against owner mandates, to let tenants look up agents by phone or code, to respond to support requests, and to acknowledge optional support. Call-back leads are used only to contact the person who submitted them. |
 | Who can see the data? | Public listing details can be seen by app users. Phone numbers and street addresses are shown only to signed-in users. Chat messages are visible to the two people in the conversation and to RentaMusha admins where needed for moderation or a dispute. Call-back leads are visible only to RentaMusha admins. Agent verification status and the owner link are visible in public lookup. Owner phone numbers are not shown in public lookup. Owner mandate documents and landlord details supplied with a mandate are visible to the agent who submitted them and to RentaMusha admins. |
 | Is the data encrypted in transit? | Yes. The app uses HTTPS/TLS to talk to the website and Supabase. |
-| Can users request deletion? | Yes. Email elviskwaramba@gmail.com or use the contact details on https://ekdvyb.github.io/rentamusha/#/legal. We aim to respond within seven working days. |
+| Can users request deletion? | Yes. Email elviskwaramba@gmail.com or use the contact details on https://rentamusha.co.zw/#/legal. We aim to respond within seven working days. |
 | What does deletion remove? | Profile, listings and photos. Agent registration details can also be corrected or deleted on request. Messages may be kept for a short period where needed to resolve a report or a legal dispute. Verification records may be kept where needed to resolve a dispute about a mandate. |
 | Are there third-party ad SDKs? | No. |
 | Is the data used for advertising? | No. |
@@ -30,11 +30,11 @@ These answers describe the current RentaMusha app. Data lives in Supabase for au
 
 ## Short answer for the app listing or in-app notice
 
-RentaMusha stores your account details, listing details and photos, messages, optional support reference, call-back leads and, for agents, owner mandate and landlord details in Supabase. We use them to connect people, check listings, verify agent mandates and answer support requests. We do not sell data and we have no third-party ad SDKs. Data is encrypted in transit. To correct or delete your account or agent record, email elviskwaramba@gmail.com or use https://ekdvyb.github.io/rentamusha/#/legal.
+RentaMusha stores your account details, listing details and photos, messages, call-back leads and, for agents, owner mandate and landlord details in Supabase. We use them to connect people, check listings, verify agent mandates and answer support requests. We do not sell data and we have no third-party ad SDKs. Data is encrypted in transit. To correct or delete your account or agent record, email elviskwaramba@gmail.com or use https://rentamusha.co.zw/#/legal.
 
 ## Agent lookup
 
-Tenants can look up an agent by phone number or verification code at https://ekdvyb.github.io/rentamusha/#/agents. Public lookup shows whether the agent is verified and linked to an owner. It does not reveal the owner's phone number. Verification means an admin confirmed the owner mandate. It is not a guarantee of a particular house.
+Tenants can look up an agent by phone number or verification code at https://rentamusha.co.zw/#/agents. Public lookup shows whether the agent is verified and linked to an owner. It does not reveal the owner's phone number. Verification means an admin confirmed the owner mandate. It is not a guarantee of a particular house.
 
 ## Viewing fees and WhatsApp groups
 

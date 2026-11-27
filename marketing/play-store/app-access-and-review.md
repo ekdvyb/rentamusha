@@ -6,13 +6,13 @@ Use this text in the Google Play App access section and in any email to a review
 
 No paywall. No paid tier. No special permission is needed for the core flows. All core features are available to any signed-in user. Tenants never pay just to view a house. Agent verification is not a paid service.
 
-The app is a wrapper around the RentaMusha website service. It uses the same account, listings, messages and rules as https://ekdvyb.github.io/rentamusha/
+The app is a wrapper around the RentaMusha website service. It uses the same account, listings, messages and rules as https://rentamusha.co.zw/
 
-Privacy policy URL: https://ekdvyb.github.io/rentamusha/#/legal
+Privacy policy URL: https://rentamusha.co.zw/#/legal
 
-Agent registry and lookup: https://ekdvyb.github.io/rentamusha/#/agents
+Agent registry and lookup: https://rentamusha.co.zw/#/agents
 
-Support page: https://ekdvyb.github.io/rentamusha/#/support
+Support page: https://rentamusha.co.zw/#/support
 
 ## What the reviewer can do
 
@@ -20,10 +20,10 @@ Support page: https://ekdvyb.github.io/rentamusha/#/support
 2. Create an account with a valid email and password, or use a test account supplied by the founder on request. Test and admin credentials are stored outside this repository and must not be committed.
 3. Open the listing form to check the property details and photo flow. Do not publish a dummy listing. If a listing is created for testing, remove it immediately.
 4. Sign in and check that contact details are hidden from public view and shown to signed-in users only.
-5. Open the agent registry at https://ekdvyb.github.io/rentamusha/#/agents. Review the registration form without submitting fake mandate details. If a test agent record is needed, request one from the founder and remove it after review.
+5. Open the agent registry at https://rentamusha.co.zw/#/agents. Review the registration form without submitting fake mandate details. If a test agent record is needed, request one from the founder and remove it after review.
 6. Check that tenants can look up an agent by phone number or verification code. Confirm that public lookup shows whether the agent is verified and linked to an owner, and that the owner's phone number is not shown.
 7. Confirm that a test agent is marked verified only after an admin confirms the owner mandate. Admin test credentials are held outside the repository.
-8. Open the legal page from the app or use https://ekdvyb.github.io/rentamusha/#/legal to check privacy, terms, listing rules and account deletion instructions.
+8. Open the legal page from the app or use https://rentamusha.co.zw/#/legal to check privacy, terms, listing rules and account deletion instructions.
 9. Open the support page to see that support is voluntary and does not unlock features or verification.
 
 ## Core flows available without payment
@@ -58,4 +58,4 @@ Google sign-in is optional and disabled by default. Reviewers should use email a
 
 ## Account deletion instructions for the reviewer
 
-From the app or website, open the legal page at https://ekdvyb.github.io/rentamusha/#/legal and use the contact details there. Email elviskwaramba@gmail.com to request correction or deletion of an account or agent record. We aim to respond within seven working days. Deleting an account removes the profile, listings and photos. Agent registration details can be corrected or deleted on request. Messages and verification records may be kept for a short period where needed to resolve a report, a mandate dispute or a legal dispute.
+From the app or website, open the legal page at https://rentamusha.co.zw/#/legal and use the contact details there. Email elviskwaramba@gmail.com to request correction or deletion of an account or agent record. We aim to respond within seven working days. Deleting an account removes the profile, listings and photos. Agent registration details can be corrected or deleted on request. Messages and verification records may be kept for a short period where needed to resolve a report, a mandate dispute or a legal dispute.
