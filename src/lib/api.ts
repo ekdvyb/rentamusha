@@ -367,6 +367,7 @@ export async function submitLandlordLead(input: {
   suburb?: string
   properties?: number | null
   message?: string
+  source?: 'website' | 'sell-your-home'
 }) {
   const { error } = await supabase.rpc('request_landlord_callback', {
     p_full_name: input.fullName,
@@ -374,8 +375,14 @@ export async function submitLandlordLead(input: {
     p_email: input.email || null,
     p_suburb: input.suburb || null,
     p_properties: input.properties ?? null,
-    p_message: input.message || null
+    p_message: input.message || null,
+    p_source: input.source || 'website'
   })
+  if (error) throw error
+}
+
+export async function deleteMyAccount() {
+  const { error } = await supabase.rpc('delete_my_account')
   if (error) throw error
 }
 

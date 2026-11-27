@@ -35,7 +35,8 @@ export default {
         muted: '#5D6B63'
       },
       fontFamily: {
-        sans: ['Manrope Variable', 'Manrope', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif']
+        sans: ['Manrope Variable', 'Manrope', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        display: ['Fraunces Variable', 'Fraunces', 'Georgia', 'serif']
       },
       boxShadow: {
         card: '0 1px 2px rgba(21,32,25,.06), 0 8px 24px -12px rgba(21,32,25,.18)',

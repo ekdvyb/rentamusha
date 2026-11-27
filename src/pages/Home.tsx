@@ -13,7 +13,6 @@ import {
   Search,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Users
 } from 'lucide-react'
 import { fetchFeatured, fetchStats } from '../lib/api'
@@ -28,89 +27,89 @@ import { inputClass } from '../components/ui'
 const benefits = [
   {
     icon: <HandHeart size={20} />,
-    title: 'Zero commission',
-    body: 'List for free and keep the full rent. RentaMusha is donation-supported, not agent-supported.'
-  },
-  {
-    icon: <LayoutDashboard size={20} />,
-    title: 'You stay in control',
-    body: 'Review every enquiry, choose who views, and take the listing down the moment it is rented.'
+    title: 'Free while we test Harare',
+    body: 'No listing fee and no commission. Donations pay for hosting, not for access to tenants.'
   },
   {
     icon: <ShieldCheck size={20} />,
-    title: 'Contact details protected',
-    body: 'Your phone number and exact address are hidden from the public. Tenants sign in first.'
+    title: 'Your number stays private',
+    body: 'Only signed-in users can see your phone, WhatsApp and street address.'
+  },
+  {
+    icon: <LayoutDashboard size={20} />,
+    title: 'You handle the enquiries',
+    body: 'Chat on the site or take it to WhatsApp. Edit the rent or mark the house rented when you are done.'
   },
   {
     icon: <BadgeCheck size={20} />,
-    title: 'Serious enquiries',
-    body: 'Every listing is reviewed by a human. Honest photos and clear details attract the right tenant.'
+    title: 'We check every listing',
+    body: 'A person reviews the photos and details before publishing, so tenants know the house is real.'
   }
 ]
 
 const steps = [
   {
-    title: 'Create your free account',
-    body: `Sign up with ${googleAuthEnabled ? 'email or Google' : 'email'}. It takes about two minutes and costs nothing.`
+    title: 'Create an account',
+    body: `Use your email${googleAuthEnabled ? ' or Google' : ''}. It takes about two minutes.`
   },
   {
-    title: 'Add your property',
-    body: 'Add photos, rent, deposit, water and electricity notes, security and an approximate map pin.'
+    title: 'Add the house',
+    body: 'Photos, rent, deposit, water, electricity, security and an approximate map pin.'
   },
   {
-    title: 'We review it',
-    body: 'A real person checks the listing before it goes live — usually within one working day.'
+    title: 'We check it',
+    body: 'We review the listing, usually within one working day, and tell you if something is missing.'
   },
   {
-    title: 'Chat and choose',
-    body: 'Tenants contact you through the site or WhatsApp. Mark the property rented in one tap.'
+    title: 'Talk to tenants',
+    body: 'Enquiries come to you. Choose who views, then mark the house rented.'
   }
 ]
 
 const checks = [
-  'Ownership or a valid agent mandate',
-  'Photos that match the actual property',
-  'A realistic rent and deposit',
-  'No requests for money before a viewing'
+  'The photos show the actual property',
+  'The rent and deposit are realistic',
+  'The landlord owns the house or has a written mandate',
+  'No one asks for money before a viewing'
 ]
 
 const asks = [
-  'Use recent photos of the real property',
-  'Keep the rent, deposit and condition accurate',
-  'Reply to genuine enquiries within 48 hours',
-  'Mark the home rented as soon as it is taken'
+  'Use recent photos, not old ones',
+  'Keep the rent and condition accurate',
+  'Reply to genuine enquiries',
+  'Mark the house rented when it is gone'
 ]
 
 const faqs = [
   {
     question: 'Is it really free to list?',
     answer:
-      'Yes. Listing is free during our Harare pilot, and there is no commission when you find a tenant. RentaMusha is supported by optional donations, not by charging landlords.'
+      'Yes. Listing is free during the Harare pilot, and we do not take a commission when you find a tenant. Optional donations pay for hosting and the time it takes to check listings.'
   },
   {
-    question: 'Do I need an agent?',
+    question: 'What about agents?',
     answer:
-      'No. You can list and manage the property yourself. If a registered agent manages it, they can create an agent account and list on your behalf with your mandate.'
+      'You do not need one. List the house yourself and keep the commission. A registered agent may list for the owner, but only with a written mandate. We ask to see it, and we remove listings from people who cannot prove they manage the property.'
   },
   {
     question: 'Who can see my phone number?',
     answer:
-      'Only signed-in users can see your contact details, and only when they open your listing. The public sees the suburb and an approximate map pin, never your exact address.'
+      'Only signed-in users, and only when they open your listing. The public sees the suburb and an approximate map pin, never your street address.'
   },
   {
     question: 'How long does approval take?',
     answer:
-      'Most listings are reviewed within one working day. If something is unclear, we will contact you instead of rejecting it silently.'
+      'Most listings are checked within one working day. If something is unclear, we will contact you instead of rejecting it without an explanation.'
   },
   {
     question: 'What photos do I need?',
     answer:
-      'At least four clear photos: the front of the property, lounge, kitchen, bedroom and bathroom. Add the yard, water tank or any repairs so tenants know exactly what to expect.'
+      'At least four: the front of the house, lounge, kitchen, a bedroom and the bathroom. Add the yard, water tank and any repairs so tenants know what they are coming to see.'
   },
   {
-    question: 'Can I list more than one property?',
+    question: 'Can I list more than one house?',
     answer:
-      'Yes. Add as many properties as you manage from one landlord dashboard. Each listing has its own photos, price and availability.'
+      'Yes. Add as many properties as you manage from one dashboard. Each listing has its own photos, price and availability.'
   }
 ]
 
@@ -149,22 +148,20 @@ export function HomePage() {
     <div>
       <section className="relative overflow-hidden bg-green-950 text-white">
         <div className="hero-grid pointer-events-none absolute inset-0 opacity-70" />
-        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-gold-400/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 left-0 h-96 w-96 rounded-full bg-green-500/20 blur-3xl" />
 
         <div className="container-x relative grid gap-10 py-12 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-14 lg:py-20">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-extrabold text-gold-200 backdrop-blur">
-              <Sparkles size={13} /> Harare landlord pilot · Free listings
-            </span>
-            <h1 className="mt-5 max-w-2xl text-4xl font-extrabold leading-[1.03] tracking-tight sm:text-5xl lg:text-[3.6rem]">
-              List your property.
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-gold-300">
+              Harare landlord pilot
+            </p>
+            <h1 className="mt-4 max-w-2xl font-display text-4xl font-semibold leading-[1.03] text-white sm:text-5xl lg:text-[3.7rem]">
+              Your house. Your tenant.
               <br />
-              Keep the <span className="text-gold-300">full rent.</span>
+              No agent in between.
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
-              RentaMusha connects Harare landlords directly with serious tenants. Post your property
-              free, review enquiries yourself, and pay zero commission when it is rented.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
+              List your Harare property free. We check every listing, keep your phone number private,
+              and send enquiries straight to you. No commission when it is rented.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
@@ -176,24 +173,36 @@ export function HomePage() {
                 onClick={() => scrollTo('callback')}
                 className="btn border border-white/20 text-white hover:bg-white/10"
               >
-                <MessageCircle size={16} /> Request a call back
+                <MessageCircle size={16} /> Ask us to call you
               </button>
             </div>
 
-            <div className="mt-7 grid gap-2.5 text-xs font-bold text-white/70 sm:grid-cols-3">
+            <div className="mt-7 grid gap-2.5 text-xs font-bold text-white/65 sm:grid-cols-3">
               <span className="flex items-center gap-1.5">
-                <Check size={14} className="text-gold-300" /> No listing fees
+                <Check size={14} className="text-gold-300" /> Free during the pilot
               </span>
               <span className="flex items-center gap-1.5">
-                <Check size={14} className="text-gold-300" /> No agent commission
+                <Check size={14} className="text-gold-300" /> No commission
               </span>
               <span className="flex items-center gap-1.5">
-                <Check size={14} className="text-gold-300" /> Human-reviewed listings
+                <Check size={14} className="text-gold-300" /> Your number stays private
+              </span>
+            </div>
+
+            <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-gold-300/25 bg-white/5 px-4 py-3 text-xs leading-relaxed text-white/70">
+              <ShieldCheck size={16} className="mt-0.5 shrink-0 text-gold-300" />
+              <span>
+                <strong className="font-extrabold text-white">Owner first.</strong> Only the owner or
+                a registered agent with a written mandate may list a house. We check the mandate.
+                Dubious middlemen and hidden fees have no place here.
               </span>
             </div>
 
             <p className="mt-6 text-xs font-semibold text-white/45">
-              Already listing with an agent? You can still use RentaMusha to reach tenants directly.
+              Already using an agent? You can still list here and handle your own enquiries.{' '}
+              <Link to="/sell-your-home" className="text-gold-200 underline underline-offset-2">
+                Selling instead?
+              </Link>
             </p>
           </div>
 
@@ -218,22 +227,22 @@ export function HomePage() {
 
       <section className="container-x py-12 lg:py-16">
         <div className="max-w-2xl">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-green-700">
-            Why landlords choose RentaMusha
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">
+            Why list here
           </p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-green-950 sm:text-3xl">
-            A simpler way to fill a vacant property.
+          <h2 className="mt-2 font-display text-3xl font-semibold text-green-950 sm:text-4xl">
+            A listing page, a dashboard, and no middleman.
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
-            No middleman games, no hidden fees, and no paying to “boost” a listing. Just a clean,
-            professional page for your property and a direct line to tenants.
+          <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+            You add the photos and details. We check them before they go live. Tenants contact you
+            directly, and you decide who gets the keys.
           </p>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {benefits.map((benefit) => (
             <div key={benefit.title} className="card p-5">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-green-50 text-green-700">
+              <div className="grid h-11 w-11 place-items-center rounded-xl bg-green-50 text-green-700">
                 {benefit.icon}
               </div>
               <h3 className="mt-3 text-base font-extrabold text-green-950">{benefit.title}</h3>
@@ -246,9 +255,11 @@ export function HomePage() {
       <section id="how-it-works" className="scroll-mt-24 border-y border-green-950/10 bg-white">
         <div className="container-x grid gap-10 py-12 lg:grid-cols-[1fr_.85fr] lg:items-center lg:py-16">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-green-700">How it works</p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-green-950 sm:text-3xl">
-              From vacant to rented in four steps.
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">
+              How it works
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-semibold text-green-950 sm:text-4xl">
+              From empty house to signed tenant.
             </h2>
             <div className="mt-6 space-y-4">
               {steps.map((step, index) => (
@@ -273,18 +284,18 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="rounded-[1.75rem] bg-cream p-6 ring-1 ring-black/5 sm:p-8">
+          <div className="rounded-2xl bg-cream p-6 ring-1 ring-black/5 sm:p-8">
             <div className="flex items-center gap-2 text-sm font-extrabold text-green-950">
               <KeyRound size={18} className="text-green-700" /> What your listing includes
             </div>
             <ul className="mt-4 grid gap-2.5">
               {[
-                'Up to 16 photos, compressed for fast loading',
+                'Up to 16 photos, compressed in your browser',
                 'Rent, deposit and available-from date',
-                'Water source, electricity and security notes',
-                'Approximate map pin — exact address stays private',
-                'Direct chat with signed-in tenants',
-                'One-tap “mark as rented” when you are done'
+                'Water, electricity and security notes',
+                'Approximate map pin, with the street address kept private',
+                'Chat with signed-in tenants',
+                'Edit or mark rented at any time'
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2 text-sm font-semibold text-green-900">
                   <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-green-600" />
@@ -294,11 +305,11 @@ export function HomePage() {
             </ul>
             <div className="mt-5 rounded-xl bg-green-950 px-4 py-3 text-white">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-gold-300">
-                Landlord promise
+                What we will not do
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-white/70">
-                No paywall, no commission and no selling your contact details. If we ever change
-                that, we will tell you first.
+              <p className="mt-1 text-xs leading-relaxed text-white/65">
+                We will not charge you to list, take a cut of the rent, or sell your number. If that
+                changes, we will tell you before it does.
               </p>
             </div>
           </div>
@@ -309,10 +320,10 @@ export function HomePage() {
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="card p-6 sm:p-7">
             <div className="flex items-center gap-2 text-sm font-extrabold text-green-950">
-              <ShieldCheck size={18} className="text-green-700" /> What we check before it goes live
+              <ShieldCheck size={18} className="text-green-700" /> What we check before publishing
             </div>
             <p className="mt-1 text-xs text-muted">
-              A human reviews every listing so tenants can trust what they see.
+              A person reviews every listing. These are the four things we look at first.
             </p>
             <ul className="mt-4 space-y-2.5">
               {checks.map((item) => (
@@ -328,7 +339,7 @@ export function HomePage() {
               <Users size={18} className="text-green-700" /> What we ask of landlords
             </div>
             <p className="mt-1 text-xs text-muted">
-              Clear standards keep the marketplace useful for everyone.
+              Clear listings save time for you and for the tenant.
             </p>
             <ul className="mt-4 space-y-2.5">
               {asks.map((item) => (
@@ -341,16 +352,49 @@ export function HomePage() {
         </div>
       </section>
 
+      <section id="owner-first" className="scroll-mt-24 border-y border-green-950/10 bg-green-950 text-white">
+        <div className="container-x grid gap-8 py-12 lg:grid-cols-[.85fr_1.15fr] lg:items-center lg:py-16">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-gold-300">
+              Owner first
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
+              We cut out dubious middlemen.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-white/65">
+              Some agents do a good job. Some take a mandate, add a secret fee and leave tenants
+              chasing someone who does not own the house. RentaMusha is built around the owner.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              ['Owner or written mandate', 'We ask who controls the property before we publish.'],
+              ['No hidden markups', 'The rent you set is the rent the tenant sees.'],
+              ['Report and we act', 'False ownership or fake photos are taken down.']
+            ].map(([title, body]) => (
+              <div key={title} className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                <BadgeCheck size={18} className="text-gold-300" />
+                <h3 className="mt-3 text-sm font-extrabold">{title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-white/60">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="border-y border-green-950/10 bg-sand/60">
         <div className="container-x grid gap-8 py-12 lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:py-16">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-green-700">For tenants</p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-green-950 sm:text-3xl">
-              Looking for a home instead?
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">
+              For tenants
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-semibold text-green-950 sm:text-4xl">
+              Looking for a house?
             </h2>
-            <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
-              Browse honest listings across Harare, see the water and electricity notes, and contact
-              the landlord directly. Free to use, no agent fees.
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
+              Browse Harare listings by suburb, rent and bedrooms. See the water and electricity
+              notes before you call. Contact is free, but you need an account so landlords know who
+              they are talking to.
             </p>
             {stats.homes > 0 && (
               <p className="mt-3 text-xs font-extrabold text-green-800">
@@ -419,20 +463,39 @@ export function HomePage() {
               </button>
             </div>
             <p className="mt-2 px-1 text-[11px] text-muted">
-              Tip: start with the suburb and your budget. You can refine everything on the next page.
+              Start with the suburb and your budget. You can refine the rest on the next page.
             </p>
           </form>
         </div>
       </section>
 
+      <section className="container-x py-10 lg:py-12">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-green-950 px-5 py-5 text-white sm:flex-row sm:items-center sm:px-7">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-gold-300">
+              Selling instead of renting?
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-semibold">
+              We are opening a for-sale section in Harare.
+            </h2>
+            <p className="mt-1 text-sm text-white/65">
+              Register your house now and we will call you before it opens.
+            </p>
+          </div>
+          <Link to="/sell-your-home" className="btn-gold shrink-0">
+            Sell your home <ArrowRight size={15} />
+          </Link>
+        </div>
+      </section>
+
       {featured.length > 0 && (
-        <section className="container-x py-12 lg:py-16">
+        <section className="container-x pb-12 lg:pb-16">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-wider text-green-700">
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">
                 Recently added
               </p>
-              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-green-950 sm:text-3xl">
+              <h2 className="mt-2 font-display text-3xl font-semibold text-green-950 sm:text-4xl">
                 Homes on RentaMusha
               </h2>
             </div>
@@ -451,12 +514,12 @@ export function HomePage() {
       <section id="faq" className="scroll-mt-24 border-t border-green-950/10 bg-white">
         <div className="container-x grid gap-8 py-12 lg:grid-cols-[.8fr_1.2fr] lg:py-16">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-green-700">FAQ</p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-green-950 sm:text-3xl">
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">FAQ</p>
+            <h2 className="mt-2 font-display text-3xl font-semibold text-green-950 sm:text-4xl">
               Straight answers for landlords.
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              Still unsure? WhatsApp the founder directly — a real person replies.
+            <p className="mt-3 text-sm leading-relaxed text-muted">
+              Still unsure? WhatsApp the founder. A real person replies.
             </p>
             <a
               href={`https://wa.me/${SITE.founder.whatsapp}?text=${encodeURIComponent(
@@ -489,14 +552,15 @@ export function HomePage() {
       <section className="bg-green-950 text-white">
         <div className="container-x flex flex-col items-start justify-between gap-5 py-10 sm:flex-row sm:items-center lg:py-12">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-gold-300">
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-gold-300">
               Ready when you are
             </p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Fill your property with the right tenant.
+            <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
+              Fill the house with the right tenant.
             </h2>
             <p className="mt-1.5 max-w-xl text-sm text-white/65">
-              Create a free listing in minutes, or ask us to call you and we will help you set it up.
+              Create a free listing in a few minutes, or ask us to call you and we will help you set
+              it up.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -508,7 +572,7 @@ export function HomePage() {
               onClick={() => scrollTo('callback')}
               className="btn border border-white/20 text-white hover:bg-white/10"
             >
-              Request a call back
+              Ask us to call you
             </button>
           </div>
         </div>

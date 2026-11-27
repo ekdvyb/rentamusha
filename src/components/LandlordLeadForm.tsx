@@ -134,7 +134,7 @@ export function LandlordLeadForm({ id = 'callback' }: { id?: string }) {
             Prefer to talk first?
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted">
-            Leave your number and we will help you list your property — usually within one working
+            Leave your number and we will help you list your house, usually within one working
             day. No obligation.
           </p>
         </div>
@@ -199,7 +199,7 @@ export function LandlordLeadForm({ id = 'callback' }: { id?: string }) {
           </Field>
         </div>
 
-        <Field label="Email" hint="Optional — for a written summary.">
+        <Field label="Email" hint="Optional. For a written summary.">
           <input
             className={inputClass}
             type="email"

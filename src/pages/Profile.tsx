@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import imageCompression from 'browser-image-compression'
-import { BadgeCheck, Camera, Loader2, LogOut, ShieldCheck, Sparkles } from 'lucide-react'
-import { updateProfile } from '../lib/api'
+import { BadgeCheck, Camera, Loader2, LogOut, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
+import { deleteMyAccount, updateProfile } from '../lib/api'
 import { publicStorageUrl, supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../lib/toast'
@@ -21,6 +21,7 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [roleBusy, setRoleBusy] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     if (!profile) return
@@ -81,12 +82,29 @@ export function ProfilePage() {
     }
   }
 
+  async function removeAccount() {
+    const ok = window.confirm(
+      'Delete your RentaMusha account and all your listings and messages? This cannot be undone.'
+    )
+    if (!ok) return
+    setDeleting(true)
+    try {
+      await deleteMyAccount()
+      toast('Your account has been deleted.')
+      await signOut()
+    } catch (error) {
+      toast(safeError(error), 'error')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   async function becomeLandlordNow() {
     setRoleBusy(true)
     try {
       await updateProfile(profile!.id, { role: 'landlord' })
       await refreshProfile()
-      toast('You can now list a home. Welcome aboard!')
+      toast('You can now list a house.')
     } catch (error) {
       toast(safeError(error), 'error')
     } finally {
@@ -97,10 +115,11 @@ export function ProfilePage() {
   return (
     <div className="container-x max-w-3xl py-8 lg:py-10">
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-green-700">Your account</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-green-950">Profile</h1>
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">Your account</p>
+        <h1 className="mt-2 font-display text-4xl font-semibold text-green-950">Profile</h1>
         <p className="mt-1 text-sm text-muted">
-          Your phone and WhatsApp are only shown to signed-in users when they open one of your listings.
+          Your phone and WhatsApp are only shown to signed-in users when they open one of your
+          listings.
         </p>
       </div>
 
@@ -109,9 +128,9 @@ export function ProfilePage() {
           <div className="flex items-start gap-3">
             <Sparkles size={20} className="mt-0.5 shrink-0 text-gold-700" />
             <div>
-              <h2 className="text-base font-extrabold text-gold-900">Ready to list a home?</h2>
+              <h2 className="text-base font-extrabold text-gold-900">List a house</h2>
               <p className="mt-1 text-sm text-gold-800">
-                Switching to a landlord account is free. You can always switch back.
+                Switch to a landlord account. It is free and you can switch back later.
               </p>
               <button
                 type="button"
@@ -119,7 +138,7 @@ export function ProfilePage() {
                 className="btn-gold btn-sm mt-3"
                 disabled={roleBusy}
               >
-                {roleBusy ? 'Switching…' : 'Become a landlord'}
+                {roleBusy ? 'Switching...' : 'Switch to landlord account'}
               </button>
             </div>
           </div>
@@ -206,14 +225,14 @@ export function ProfilePage() {
             </Field>
           )}
 
-          <Field label="About you" hint="Optional. A short introduction helps build trust.">
+          <Field label="About you" hint="Optional. One or two lines about the homes you manage.">
             <textarea
               className={inputClass}
               rows={3}
               value={bio}
               maxLength={500}
               onChange={(event) => setBio(event.target.value)}
-              placeholder="I manage two family homes in Avondale…"
+              placeholder="I manage two family houses in Avondale."
             />
           </Field>
 
@@ -246,7 +265,7 @@ export function ProfilePage() {
           <div className="flex-1">
             <h2 className="text-sm font-extrabold text-green-950">
               {profile.role === 'tenant'
-                ? 'Want to list a home?'
+                ? 'Want to list a house?'
                 : profile.verified
                   ? 'You are a verified landlord'
                   : 'Get verified'}
@@ -255,8 +274,8 @@ export function ProfilePage() {
               {profile.role === 'tenant'
                 ? 'Switch to a landlord account to add your property. It is free and takes one tap.'
                 : profile.verified
-                  ? 'Tenants can see your Verified badge on every listing. Keep your contact details up to date.'
-                  : 'An admin verifies landlords after a short phone call or visit. It usually takes one working day.'}
+                  ? 'Tenants see the Verified badge on your listings. Keep your contact details up to date.'
+                  : 'We verify landlords after a short phone call or visit. It usually takes one working day.'}
             </p>
             {profile.role === 'tenant' ? (
               <button
@@ -265,14 +284,46 @@ export function ProfilePage() {
                 onClick={() => void becomeLandlordNow()}
                 disabled={roleBusy}
               >
-                {roleBusy ? 'Switching…' : 'Become a landlord'}
+                {roleBusy ? 'Switching...' : 'Switch to landlord account'}
               </button>
             ) : (
-              <Link to="/dashboard" className="btn-outline btn-sm mt-3">
-                Go to dashboard
-              </Link>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link to="/dashboard" className="btn-outline btn-sm">
+                  Go to dashboard
+                </Link>
+                {profile.role === 'admin' && (
+                  <Link to="/admin" className="btn-outline btn-sm">
+                    Admin console
+                  </Link>
+                )}
+              </div>
             )}
           </div>
+        </div>
+      </div>
+
+      <div className="card mt-4 border-red-100 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-extrabold text-green-950">Delete your account</h2>
+            <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted">
+              This removes your profile, listings, photos, saved homes and messages. We keep no copy
+              of your account after deletion. You can also ask us by emailing{' '}
+              <a className="font-bold text-green-700" href="mailto:elviskwaramba@gmail.com">
+                elviskwaramba@gmail.com
+              </a>
+              .
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn-ghost btn-sm text-red-700 hover:bg-red-50"
+            onClick={() => void removeAccount()}
+            disabled={deleting}
+          >
+            {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+            {deleting ? 'Deleting...' : 'Delete account'}
+          </button>
         </div>
       </div>
     </div>

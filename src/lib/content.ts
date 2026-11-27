@@ -1,6 +1,6 @@
 export const SITE = {
   name: 'RentaMusha',
-  tagline: 'Real homes. Real landlords.',
+  tagline: 'Harare rentals, direct.',
   city: 'Harare',
   founder: {
     name: 'Elvis Kwaramba',
@@ -9,12 +9,15 @@ export const SITE = {
     email: 'elviskwaramba@gmail.com'
   },
   donation: {
-    ecocashName: 'Add your EcoCash merchant name',
-    ecocashNumber: 'Add your EcoCash merchant number',
-    bankName: 'Add your business bank',
-    bankAccountName: 'Add the account name',
-    bankAccountNumber: 'Add the account number',
-    bankBranch: 'Add the branch',
+    ecocashName: 'Elvis Kwaramba',
+    ecocashNumber: '0772527284',
+    bankName: 'Steward Bank',
+    bankAccountName: 'Elvis Kwaramba',
+    bankAccounts: [
+      { currency: 'USD', number: '1037650621' },
+      { currency: 'ZWG', number: '2002291589' }
+    ],
+    bankBranch: 'Harare',
     paynowUrl: '',
     kofiUrl: ''
   }
@@ -118,14 +121,14 @@ export const REPORT_REASONS = [
 export const SAFETY_TIPS = [
   {
     title: 'View the home before paying',
-    body: 'Never send a deposit before you have stood inside the house and met the landlord or agent.'
+    body: 'Never send a deposit before you have stood inside the house and met the owner or a registered agent.'
   },
   {
     title: 'Check who owns the property',
-    body: 'Ask for the rates bill or title deed. If an agent is helping, ask for the owner mandate.'
+    body: 'Ask for the rates bill or title deed. If an agent is helping, ask for the written owner mandate.'
   },
   {
-    title: 'Do not pay to “reserve” a room you have not seen',
+    title: 'Do not pay to reserve a house you have not seen',
     body: 'A common scam is a cheap listing with photos copied from another site and a request for EcoCash upfront.'
   },
   {

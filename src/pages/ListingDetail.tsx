@@ -107,7 +107,7 @@ export function ListingDetailPage() {
     if (!listing) return
     document.title = `${listing.title} · RentaMusha`
     return () => {
-      document.title = 'RentaMusha — Real homes. Real landlords.'
+      document.title = 'RentaMusha | Harare rentals, direct.'
     }
   }, [listing?.title])
 
@@ -272,7 +272,7 @@ export function ListingDetailPage() {
                 {listing.property_type}
               </span>
             </div>
-            <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-green-950 sm:text-4xl">
+            <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-green-950 sm:text-5xl">
               {listing.title}
             </h1>
             <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-muted">
@@ -395,7 +395,7 @@ export function ListingDetailPage() {
                 </p>
               </div>
               <span className="rounded-full bg-green-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-green-700">
-                Free to contact
+                Contact is free
               </span>
             </div>
 
@@ -459,16 +459,16 @@ export function ListingDetailPage() {
                     <Lock size={22} />
                   </div>
                   <h3 className="mt-3 text-base font-extrabold text-green-950">
-                    Contact details are protected
+                    Contact details are private
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-muted">
-                    Sign in free to see the landlord&apos;s phone number, WhatsApp and exact address.
+                    Sign in free to see the landlord&apos;s phone number, WhatsApp and street address.
                   </p>
                   <Link to={loginNext} className="btn-primary mt-4 w-full">
                     Log in to contact
                   </Link>
                   <p className="mt-2 text-[11px] font-semibold text-muted">
-                    No payment. No subscription. Just a safe account.
+                    Free account. No card needed.
                   </p>
                 </div>
               )}
@@ -516,13 +516,13 @@ export function ListingDetailPage() {
 
           <div className="card mt-4 p-5">
             <div className="flex items-center gap-2 text-sm font-extrabold text-green-950">
-              <ShieldCheck size={17} className="text-green-600" /> RentaMusha safety
+              <ShieldCheck size={17} className="text-green-600" /> Before you pay
             </div>
             <ul className="mt-3 space-y-2 text-xs leading-relaxed text-muted">
               <li>• View the home before paying anything.</li>
               <li>• Ask for the rates bill or title deed.</li>
               <li>• Keep a signed receipt for every payment.</li>
-              <li>• Report anything suspicious — we act on every report.</li>
+              <li>• Report anything suspicious. We read every report.</li>
             </ul>
             <Link to="/safety" className="mt-3 inline-block text-xs font-bold text-green-700 hover:underline">
               Read the full safety guide →

@@ -15,7 +15,7 @@ export default defineConfig({
         name: 'RentaMusha',
         short_name: 'RentaMusha',
         description:
-          'List your Harare property free and connect directly with serious tenants. No commission, human-reviewed listings.',
+          'List your Harare property free. We check every listing, keep your contact details private, and send tenant enquiries straight to you.',
         theme_color: '#0B6E4F',
         background_color: '#FAF7F0',
         display: 'standalone',

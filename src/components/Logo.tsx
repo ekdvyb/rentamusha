@@ -74,7 +74,7 @@ export function Logo({
               light ? 'text-white/70' : 'text-muted'
             )}
           >
-            Real homes. Real landlords.
+            Harare rentals, direct.
           </span>
         )}
       </span>

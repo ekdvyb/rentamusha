@@ -98,16 +98,16 @@ export function SearchPage() {
     <div className="container-x py-8 lg:py-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-green-700">Browse homes</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-green-950">
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">Browse homes</p>
+          <h1 className="mt-2 font-display text-4xl font-semibold text-green-950">
             {params.get('suburb') ? `Homes in ${params.get('suburb')}` : 'Homes in Harare'}
           </h1>
           <p className="mt-1 text-sm text-muted">
             {loading
               ? 'Searching…'
               : count === 0 && activeFilters === 0
-                ? 'New homes are being added — be the first landlord to list in Harare.'
-                : `${count} ${count === 1 ? 'home' : 'homes'} match your search`}
+                ? 'No homes are listed yet. Be the first landlord to list in Harare.'
+                : `${count} ${count === 1 ? 'home matches' : 'homes match'} your search`}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -140,7 +140,7 @@ export function SearchPage() {
             className={`${inputClass} py-3 pl-10 pr-24`}
             value={qInput}
             onChange={(event) => setQInput(event.target.value)}
-            placeholder="Search by suburb, title or feature…"
+            placeholder="Suburb, house or feature..."
           />
           <button type="submit" className="btn-primary btn-sm absolute right-1.5 top-1/2 -translate-y-1/2">
             Search
@@ -194,8 +194,8 @@ export function SearchPage() {
           ) : listings.length === 0 ? (
             activeFilters === 0 ? (
               <EmptyState
-                title="New homes are on the way"
-                body="We are onboarding Harare landlords right now. Check back soon — or list your property if you have one."
+                title="No homes listed yet"
+                body="We are signing up Harare landlords now. If you have a house to rent, list it free and we will check it within one working day."
                 action={
                   <div className="flex flex-wrap justify-center gap-2">
                     <Link to="/list-your-property" className="btn-primary btn-sm">

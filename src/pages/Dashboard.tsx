@@ -64,7 +64,7 @@ export function DashboardPage() {
     try {
       await setListingStatus(listing.id, 'rented')
       await refresh()
-      toast('Marked as rented. Nice one.')
+      toast('Marked as rented.')
     } catch (error) {
       toast(safeError(error), 'error')
     } finally {
@@ -111,15 +111,22 @@ export function DashboardPage() {
     <div className="container-x py-8 lg:py-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-green-700">Landlord dashboard</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-green-950">
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">Landlord dashboard</p>
+          <h1 className="mt-2 font-display text-4xl font-semibold text-green-950">
             Mhoro, {profile.full_name.split(' ')[0] || 'landlord'}.
           </h1>
-          <p className="mt-1 text-sm text-muted">Manage your homes, photos and availability in one place.</p>
+          <p className="mt-1 text-sm text-muted">Your listings, photos and availability.</p>
         </div>
-        <Link to="/dashboard/new" className="btn-primary">
-          <PlusCircle size={16} /> New listing
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {profile.role === 'admin' && (
+            <Link to="/admin" className="btn-outline">
+              <BadgeCheck size={16} /> Admin console
+            </Link>
+          )}
+          <Link to="/dashboard/new" className="btn-primary">
+            <PlusCircle size={16} /> New listing
+          </Link>
+        </div>
       </div>
 
       {profileIncomplete && (
@@ -129,7 +136,7 @@ export function DashboardPage() {
             <div>
               <p className="text-sm font-extrabold text-gold-900">Finish your profile</p>
               <p className="text-xs text-gold-800">
-                Add your phone and WhatsApp so tenants can reach you after they sign in.
+                Add a phone and WhatsApp number so tenants can reach you after they sign in.
               </p>
             </div>
           </div>
@@ -145,8 +152,8 @@ export function DashboardPage() {
           <div>
             <p className="text-sm font-extrabold text-green-950">Get the Verified badge</p>
             <p className="text-xs text-muted">
-              An admin checks your account after a short phone call or visit. Verified landlords get more
-              replies.
+              We check landlord accounts after a short phone call or visit. The badge appears on your
+              listings.
             </p>
           </div>
         </div>
@@ -169,8 +176,8 @@ export function DashboardPage() {
           <div className="mt-4">
             <EmptyState
               icon={<HomeIcon size={24} />}
-              title="List your first home"
-              body="It takes about five minutes. Add honest photos, set your rent, and we will review it before it goes live."
+              title="List your first house"
+              body="It takes about five minutes. Add photos and details, then we review the listing before it goes live."
               action={
                 <Link to="/dashboard/new" className="btn-primary btn-sm">
                   <PlusCircle size={15} /> Start a listing
@@ -216,7 +223,7 @@ export function DashboardPage() {
 
                   {listing.status === 'pending' && (
                     <p className="mt-3 rounded-xl bg-gold-50 px-3 py-2 text-xs font-semibold text-gold-900">
-                      In review — an admin will approve it shortly. You can still edit the details.
+                      In review. We will approve it shortly. You can still edit the details.
                     </p>
                   )}
                   {listing.status === 'rejected' && listing.rejection_reason && (

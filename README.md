@@ -1,10 +1,10 @@
 # RentaMusha
 
-A free, human-reviewed rental marketplace for Harare, Zimbabwe. Landlords list properties directly; tenants browse honest listings and contact the owner without paying agent commission.
+A free, owner-first property marketplace for Harare, Zimbabwe. Landlords list directly, tenants contact the owner, and dubious middlemen with hidden markups are kept out. Every listing is checked by a person.
 
 The site is a static **Vite + React + Tailwind** app deployed to **GitHub Pages**, backed by **Supabase** for authentication, Postgres, photo storage and realtime chat.
 
-> **Pilot status:** Harare only, free for landlords and tenants. No paywall and no commission. Optional donations keep the site running.
+> **Pilot status:** Harare only, free for landlords and tenants. No paywall, no commission and no hidden fees. Only the owner or a registered agent with a written mandate may list. Optional donations keep the site running.
 
 ---
 
@@ -18,6 +18,8 @@ The site is a static **Vite + React + Tailwind** app deployed to **GitHub Pages*
 - Landlord dashboard: views, enquiries, edit, renew, mark rented, delete.
 - Direct in-app chat with tenants, plus WhatsApp and phone links for signed-in users.
 - **Call-back request pipeline** for landlords who are not ready to self-serve. Leads are stored in Supabase and managed from the admin console.
+- A separate **Sell your home** page registers interest in the upcoming for-sale section, with the same private-contact rules.
+- In-app **account deletion** from the Profile page, plus a deletion path on the legal page for people who cannot sign in.
 
 ### For tenants
 - Public browsing and search by suburb, budget, bedrooms, property type, furnished and verified.
@@ -27,9 +29,9 @@ The site is a static **Vite + React + Tailwind** app deployed to **GitHub Pages*
 
 ### For admins
 - Approve, reject, suspend, verify and feature listings.
-- Verify landlords.
-- Review reports and donations.
-- Work the landlord lead pipeline: new → contacted → converted / closed.
+- Verify landlords, and confirm a written owner mandate before verifying a registered agent.
+- Review reports, donations, call-back leads and seller registrations.
+- Work the lead pipeline: new → contacted → converted / closed.
 
 ### Security
 - Row Level Security is enabled on every table from day one.
@@ -52,6 +54,7 @@ The site is a static **Vite + React + Tailwind** app deployed to **GitHub Pages*
 | Auth & data | Supabase (Auth, Postgres, Storage, Realtime) |
 | Hosting | GitHub Pages via GitHub Actions |
 | PWA | `vite-plugin-pwa` (installable, offline shell) |
+| Android | Capacitor 8, signed AAB and APK, package `com.rentamusha.app` |
 
 ---
 
@@ -118,6 +121,9 @@ Migrations live in `supabase/migrations/`:
 
 - `20261126090000_init.sql` — profiles, listings, photos, conversations, messages, saved listings, reports, donations, triggers, RLS, RPCs and storage buckets.
 - `20261126100000_landlord_leads.sql` — landlord call-back requests and the `request_landlord_callback` RPC.
+- `20261127100000_harden_rls.sql` — tighter policies on reports, profiles and public views.
+- `20261127120000_seller_leads.sql` — adds the `p_source` argument so seller registrations appear separately in the admin console.
+- `20261127130000_account_deletion.sql` — `delete_my_account()` RPC for Play Store account deletion compliance.
 
 ### 3. Configure Auth
 
@@ -269,6 +275,7 @@ Key RPCs:
 - `increment_listing_views(listing_id)`
 - `renew_listing(listing_id)`
 - `request_landlord_callback(...)`
+- `delete_my_account()`
 
 ---
 
@@ -281,6 +288,9 @@ Key RPCs:
 | `npm run build` | Typecheck + production build |
 | `npm run preview` | Preview the production build |
 | `npm run seed` | Create/update the admin account (requires service-role env vars) |
+| `npm run build:mobile` | Build web assets with base `/` and sync them into Android |
+| `npm run android:build` | Build signed release AAB and APK |
+| `npm run android:open` | Open the Android project in Android Studio |
 
 ---
 
@@ -290,19 +300,50 @@ Key RPCs:
 - **Auth redirects:** the app uses PKCE and stores the intended return path in `sessionStorage` under `rentamusha:returnTo`, so Google OAuth returns cleanly to a hash route.
 - **Photos:** compressed to WebP in the browser before upload (`browser-image-compression`). Max 16 per listing, max 0.5 MB / 1600 px.
 - **Maps:** OpenStreetMap tiles via Leaflet. Exact pins are only shown to signed-in users; public pages use an approximate suburb pin.
-- **Donations:** `src/lib/content.ts` contains placeholder EcoCash and bank details. Replace them before promoting the Support page. The UI handles placeholders gracefully until then.
+- **Donations:** `src/lib/content.ts` has the live EcoCash number (0772527284) and Steward Bank accounts (USD 1037650621, ZWG 2002291589) in Elvis Kwaramba's name. Check them before publishing a new release.
 - **Legal:** the Terms/Privacy page is a practical pilot draft, not legal advice. Have it reviewed for Zimbabwe before scaling.
+
+---
+
+## Android release
+
+The Android app is a Capacitor wrapper around the same site and the same Supabase project. It uses `com.rentamusha.app`, target SDK 36 and the RentaMusha icon and splash assets.
+
+```bash
+npm install
+npm run build:mobile
+export JAVA_HOME="$HOME/.local/share/jdk-21"
+export ANDROID_HOME="$HOME/.local/share/rentamusha-android"
+cd android && ./gradlew bundleRelease assembleRelease
+```
+
+The signing key is deliberately outside the repository:
+
+- Keystore: `~/.config/rentamusha/android/rentamusha-release.jks`
+- Gradle properties: `~/.config/rentamusha/android/keystore.properties` (chmod 600)
+- Alias: `rentamusha`
+
+Back up the keystore and its passwords. Google Play App Signing can use this upload key, but losing it means you cannot publish a compatible update.
+
+Built artifacts are copied to `release/`:
+
+- `release/RentaMusha-v0.1.0.aab` for Google Play
+- `release/RentaMusha-v0.1.0.apk` for direct install and testing
+
+The Play Store listing copy, screenshots, data-safety answers and release checklist are in `marketing/`.
 
 ---
 
 ## Before a public launch
 
-- [ ] Replace the founder phone/email and donation details in `src/lib/content.ts`.
+- [ ] Confirm the founder phone/email and donation details in `src/lib/content.ts`.
 - [ ] Configure SMTP and turn email confirmation back on.
 - [ ] Review the Terms, Privacy and landlord rules with a Zimbabwean lawyer.
 - [ ] Add a real custom domain and update `VITE_BASE`, canonical URL and Supabase redirect URLs.
-- [ ] Seed the first real listings with landlord consent — no stock photos.
-- [ ] Set up a simple moderation rota for reports and leads.
+- [ ] Seed the first real listings with landlord consent. No stock photos.
+- [ ] Set up a moderation rota for reports, leads and owner mandates.
+- [ ] Upload the AAB, screenshots, icon and feature graphic in Play Console.
+- [ ] Complete the Play data-safety form and declare the privacy policy URL at `/#/legal`.
 - [ ] Add analytics (privacy-friendly) and error monitoring.
 
 ---

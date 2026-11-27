@@ -35,9 +35,15 @@ export function LoginPage() {
       if (mode === 'signin') {
         const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
         if (signInError) throw signInError
-        const isLandlord =
-          role === 'landlord' || data.user?.user_metadata?.role === 'landlord'
-        navigate(next || (isLandlord ? '/dashboard' : '/'), { replace: true })
+        const { data: profileRow } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', data.user.id)
+          .maybeSingle()
+        const accountRole = profileRow?.role || data.user?.user_metadata?.role || role
+        navigate(next || (accountRole === 'admin' ? '/admin' : accountRole === 'landlord' ? '/dashboard' : '/'), {
+          replace: true
+        })
       } else {
         if (fullName.trim().length < 2) throw new Error('Please enter your full name.')
         if (password.length < 6) throw new Error('Use at least 6 characters for your password.')
@@ -101,26 +107,25 @@ export function LoginPage() {
     <div className="container-x py-8 lg:py-12">
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-lift ring-1 ring-black/5 lg:grid-cols-[1fr_1.05fr]">
         <div className="relative hidden bg-green-900 p-9 text-white lg:flex lg:flex-col lg:justify-between">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-gold-400/20 blur-3xl" />
           <div className="relative">
             <Logo light size={42} showTagline />
-            <h1 className="mt-8 text-3xl font-extrabold leading-tight tracking-tight">
-              One free account.
+            <h1 className="mt-8 font-display text-4xl font-semibold leading-tight text-white">
+              One account.
               <br />
-              Real people on the other side.
+              Direct contact.
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-white/70">
-              Sign in to reveal landlord contact details, save homes, and chat without sharing your
-              number until you are ready.
+              Sign in to see landlord contact details, save houses and keep your enquiries in one
+              place. Landlords use the same account to manage their listings.
             </p>
           </div>
 
           <ul className="relative mt-8 space-y-4 text-sm">
             {[
               { icon: <BadgeCheck size={18} />, text: 'Verified landlord badges' },
-              { icon: <Lock size={18} />, text: 'Phone numbers protected until you sign in' },
-              { icon: <ShieldCheck size={18} />, text: 'Report a listing and we act on it' },
-              { icon: <ArrowRight size={18} />, text: 'Free at launch — no paywall, no subscription' }
+              { icon: <Lock size={18} />, text: 'Phone numbers stay behind the sign-in' },
+              { icon: <ShieldCheck size={18} />, text: 'Report a listing to the team' },
+              { icon: <ArrowRight size={18} />, text: 'Free while we test Harare' }
             ].map((item) => (
               <li key={item.text} className="flex items-center gap-3 text-white/85">
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-gold-300">
@@ -132,7 +137,7 @@ export function LoginPage() {
           </ul>
 
           <p className="relative text-xs font-semibold text-white/40">
-            RentaMusha · Real homes. Real landlords.
+            RentaMusha · Harare rentals, direct.
           </p>
         </div>
 
@@ -168,15 +173,15 @@ export function LoginPage() {
             {mode === 'signin'
               ? 'Welcome back'
               : role === 'landlord'
-                ? 'Create your landlord account'
-                : 'Join RentaMusha'}
+                ? 'Create a landlord account'
+                : 'Create an account'}
           </h2>
           <p className="mt-1 text-sm text-muted">
             {mode === 'signin'
-              ? 'Sign in to contact landlords, save homes and see your messages.'
+              ? 'Sign in to contact landlords, save houses and see your messages.'
               : role === 'landlord'
-                ? 'List your property free. No commission when you find a tenant.'
-                : 'Free for tenants and landlords. No card, no subscription.'}
+                ? 'List your house free. No commission when it is rented.'
+                : 'Free for tenants and landlords. No card needed.'}
           </p>
 
           <form onSubmit={submit} className="mt-6 space-y-4">
@@ -229,7 +234,7 @@ export function LoginPage() {
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { value: 'tenant', label: 'Tenant', hint: 'Looking for a home' },
+                    { value: 'tenant', label: 'Tenant', hint: 'Looking for a house' },
                     { value: 'landlord', label: 'Landlord', hint: 'Listing a property' }
                   ].map((option) => (
                     <button
@@ -292,7 +297,7 @@ export function LoginPage() {
             to="/list-your-property"
             className="mt-3 block text-center text-xs font-bold text-green-700 hover:underline"
           >
-            Not ready to sign up? Request a call back →
+            Not ready to sign up? Ask us to call you →
           </Link>
 
           <p className="mt-5 text-center text-[11px] leading-relaxed text-muted">
@@ -300,7 +305,7 @@ export function LoginPage() {
             <Link to="/legal" className="font-bold text-green-700 hover:underline">
               terms and privacy notice
             </Link>
-            . We never post to your account.
+            . We do not post to your account.
           </p>
         </div>
       </div>

@@ -352,7 +352,7 @@ export function AdminPage() {
                       {lead.properties
                         ? `${lead.properties} ${lead.properties === 1 ? 'property' : 'properties'}`
                         : 'Property count not given'}{' '}
-                      · via {lead.source}
+                      · via {leadSourceLabel(lead.source)}
                     </p>
                     {lead.email && <p className="mt-0.5 text-xs text-muted">{lead.email}</p>}
                     {lead.message && (
@@ -418,6 +418,10 @@ export function AdminPage() {
 
       {tab === 'landlords' && (
         <section className="mt-5 space-y-3">
+          <p className="rounded-xl bg-gold-50 px-4 py-3 text-xs font-semibold leading-relaxed text-gold-900">
+            Before verifying a registered agent, confirm the written owner mandate. Remove the badge
+            if ownership or authority cannot be shown.
+          </p>
           {landlords.length === 0 ? (
             <EmptyState title="No landlords yet" body="Landlord accounts will appear here after sign-up." />
           ) : (
@@ -586,6 +590,12 @@ export function AdminPage() {
       )}
     </div>
   )
+}
+
+function leadSourceLabel(source: string) {
+  if (source === 'sell-your-home') return 'sell page'
+  if (source === 'website') return 'website'
+  return source
 }
 
 const leadStatusStyles: Record<LandlordLeadStatus, string> = {

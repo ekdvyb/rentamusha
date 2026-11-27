@@ -9,3 +9,15 @@ dist-ssr
 supabase/.temp
 supabase/.branches
 *.log
+
+# Android / Capacitor build artifacts and signing secrets
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/.idea/
+android/*.iml
+release/
+*.jks
+*.keystore
+keystore.properties

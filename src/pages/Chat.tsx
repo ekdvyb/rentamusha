@@ -162,7 +162,7 @@ export function ChatPage() {
               </div>
               <p className="mt-3 text-sm font-extrabold text-green-950">Say hello</p>
               <p className="mt-1 max-w-xs text-xs text-muted">
-                Introduce yourself and ask about a viewing. Never send money before you have seen the home.
+                Introduce yourself and ask about a viewing. Do not send money before you have seen the house.
               </p>
             </div>
           ) : (
@@ -218,7 +218,7 @@ export function ChatPage() {
       </div>
 
       <p className="mt-3 text-center text-[11px] text-muted">
-        Keep payments and viewings inside Zimbabwe. Never send a deposit before viewing the home.
+        Never send a deposit before you have viewed the house.
       </p>
     </div>
   )

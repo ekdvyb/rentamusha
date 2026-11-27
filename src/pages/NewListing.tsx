@@ -241,7 +241,7 @@ export function NewListingPage() {
     }
     if (currentStep === 2) {
       if (form.description.trim().length < 40)
-        return 'Write at least 40 characters describing the home — tenants need the honest details.'
+        return 'Write at least 40 characters about the house. Tenants need the honest details.'
       if (!form.water_source.trim()) return 'Tell tenants where the water comes from.'
       if (!form.electricity.trim()) return 'Describe the electricity setup.'
     }
@@ -527,7 +527,7 @@ export function NewListingPage() {
             <Field
               label="Describe the home honestly"
               required
-              hint={`${form.description.trim().length} characters — at least 40. Mention condition, water, electricity and anything that needs repair.`}
+              hint={`${form.description.trim().length} characters, at least 40. Mention condition, water, electricity and anything that needs repair.`}
             >
               <textarea
                 className={inputClass}
@@ -553,7 +553,7 @@ export function NewListingPage() {
                   className={inputClass}
                   value={form.water_reliability}
                   onChange={(event) => set('water_reliability', event.target.value)}
-                  placeholder="Reliable — borehole backup"
+                  placeholder="Reliable, borehole backup"
                 />
               </Field>
             </div>
@@ -599,7 +599,7 @@ export function NewListingPage() {
               </div>
             </div>
 
-            <Field label="House rules" hint="Optional — pets, subletting, maximum occupants, quiet hours.">
+            <Field label="House rules" hint="Optional. Pets, subletting, maximum occupants, quiet hours.">
               <textarea
                 className={inputClass}
                 rows={3}

@@ -1,0 +1,16 @@
+{
+  "appId": "com.rentamusha.app",
+  "appName": "RentaMusha",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "backgroundColor": "#0B6E4F",
+      "showSpinner": false,
+      "androidSplashResourceName": "splash"
+    }
+  }
+}

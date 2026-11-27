@@ -12,8 +12,8 @@ const redFlags = [
 ]
 
 const checklist = [
-  'View the home in person, in daylight.',
-  'Meet the owner or a registered agent — ask for ID.',
+  'View the house in person, in daylight.',
+  'Meet the owner or a registered agent and ask for ID.',
   'Ask for the rates bill or title deed and check the address.',
   'Take photos of the house and the meter readings.',
   'Get a written receipt for every payment.',
@@ -27,13 +27,19 @@ export function SafetyPage() {
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-green-50 text-green-700">
           <ShieldCheck size={26} />
         </div>
-        <p className="mt-4 text-xs font-extrabold uppercase tracking-wider text-green-700">Safety guide</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-green-950 sm:text-4xl">
-          Rent with your eyes open.
+        <p className="mt-4 text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">
+          Safety guide
+        </p>
+        <h1 className="mt-2 font-display text-4xl font-semibold text-green-950 sm:text-5xl">
+          Check the house before you pay.
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-          Most landlords are honest. A few are not. These habits protect your money and your time — and they
-          take less than ten minutes.
+          Most owners are straightforward. A few people pretend to manage houses they do not control.
+          These checks take ten minutes and can save you a deposit.
+        </p>
+        <p className="mx-auto mt-3 max-w-2xl rounded-xl bg-green-50 px-4 py-3 text-xs font-semibold text-green-900">
+          RentaMusha rule: only the owner or a registered agent with a written mandate may list a
+          house. If someone cannot prove that, report the listing.
         </p>
       </div>
 
@@ -85,9 +91,9 @@ export function SafetyPage() {
           <div>
             <h2 className="text-sm font-extrabold text-gold-900">See something wrong? Report it.</h2>
             <p className="mt-1 text-xs leading-relaxed text-gold-800">
-              Every listing has a Report button. Tell us what happened — we review every report and remove
-              listings that break the rules. If you have lost money, report the case to the Zimbabwe Republic
-              Police as well.
+              Every listing has a Report button. Tell us what happened. We review every report and
+              remove listings that break the rules. If you have lost money, report the case to the
+              Zimbabwe Republic Police as well.
             </p>
             <Link to="/search" className="btn-gold btn-sm mt-3">
               Find a listing to report

@@ -22,6 +22,7 @@ import { Avatar } from './ui'
 const desktopLinks = [
   { to: '/search', label: 'Browse homes' },
   { to: '/list-your-property', label: 'For landlords' },
+  { to: '/sell-your-home', label: 'Sell your home' },
   { to: '/safety', label: 'Safety' },
   { to: '/support', label: 'Support us' }
 ]
@@ -160,7 +161,7 @@ export function Layout() {
         {!configured && (
           <div className="bg-gold-400 px-4 py-2 text-center text-xs font-bold text-green-950">
             <AlertTriangle size={13} className="mr-1 inline" />
-            Supabase is not configured yet — add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.
+            Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.
           </div>
         )}
         <div className="container-x flex h-16 items-center justify-between gap-3">
@@ -204,8 +205,8 @@ export function Layout() {
           <div>
             <Logo light showTagline />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/65">
-              A free, human-reviewed rental marketplace for Zimbabwe. Landlords list directly,
-              tenants deal with the owner, and nobody pays commission.
+              A free rental site for Harare. Landlords list their own homes, tenants contact
+              them directly, and nobody pays commission.
             </p>
             <p className="mt-4 text-xs font-semibold text-gold-300">Musha means home.</p>
           </div>
@@ -224,6 +225,7 @@ export function Layout() {
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-white/45">Landlords</h3>
             <ul className="mt-3 space-y-2 text-sm font-semibold">
               <FooterLink to="/list-your-property">List a property free</FooterLink>
+              <FooterLink to="/sell-your-home">Sell your home</FooterLink>
               <FooterLink to="/dashboard">Landlord dashboard</FooterLink>
               <FooterLink to="/support">Why it is free</FooterLink>
               <FooterLink to="/list-your-property">Landlord FAQ</FooterLink>
@@ -235,6 +237,7 @@ export function Layout() {
             <ul className="mt-3 space-y-2 text-sm font-semibold">
               <FooterLink to="/support">Support RentaMusha</FooterLink>
               <FooterLink to="/legal">Terms & privacy</FooterLink>
+              {profile?.role === 'admin' && <FooterLink to="/admin">Admin console</FooterLink>}
               <li>
                 <a
                   className="text-white/75 transition hover:text-gold-300"
@@ -251,8 +254,7 @@ export function Layout() {
         </div>
 
         <div className="border-t border-white/10 px-4 py-5 text-center text-xs font-medium text-white/45">
-          © {new Date().getFullYear()} RentaMusha · Harare, Zimbabwe · Built with care for renters and
-          landlords.
+          © {new Date().getFullYear()} RentaMusha · Harare, Zimbabwe
         </div>
       </footer>
 

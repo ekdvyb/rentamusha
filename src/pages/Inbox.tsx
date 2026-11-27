@@ -49,10 +49,12 @@ export function InboxPage() {
     <div className="container-x max-w-4xl py-8 lg:py-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-green-700">Messages</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-green-950">Your inbox</h1>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">Messages</p>
+          <h1 className="mt-2 font-display text-4xl font-semibold text-green-950">Your inbox</h1>
           <p className="mt-1 text-sm text-muted">
-            {totalUnread > 0 ? `${totalUnread} unread ${totalUnread === 1 ? 'message' : 'messages'}` : 'Chat with tenants and landlords safely.'}
+            {totalUnread > 0
+              ? `${totalUnread} unread ${totalUnread === 1 ? 'message' : 'messages'}`
+              : 'Your conversations with landlords and tenants.'}
           </p>
         </div>
       </div>
@@ -81,7 +83,7 @@ export function InboxPage() {
           <EmptyState
             icon={<InboxIcon size={24} />}
             title="No messages yet"
-            body="When you contact a landlord — or a tenant contacts you — the conversation will appear here."
+            body="When you contact a landlord, or a tenant contacts you, the conversation appears here."
             action={
               <Link to="/search" className="btn-primary btn-sm">
                 <MessageCircle size={15} /> Browse homes

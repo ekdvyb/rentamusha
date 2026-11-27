@@ -16,7 +16,7 @@ export function SupportPage() {
 
   const { donation } = SITE
   const hasEcocash = !donation.ecocashNumber.toLowerCase().startsWith('add')
-  const hasBank = !donation.bankAccountNumber.toLowerCase().startsWith('add')
+  const hasBank = donation.bankAccounts.length > 0
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -28,7 +28,7 @@ export function SupportPage() {
         reference: reference.trim(),
         message: message.trim()
       })
-      toast('Thank you! We will check the reference and add you to the supporters list.')
+      toast('Thank you. We will check the reference and confirm it.')
       setName('')
       setAmount('')
       setReference('')
@@ -46,21 +46,35 @@ export function SupportPage() {
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gold-100 text-gold-700">
           <HandHeart size={26} />
         </div>
-        <p className="mt-4 text-xs font-extrabold uppercase tracking-wider text-green-700">Support RentaMusha</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-green-950 sm:text-4xl">
+        <p className="mt-4 text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">
+          Support RentaMusha
+        </p>
+        <h1 className="mt-2 font-display text-4xl font-semibold text-green-950 sm:text-5xl">
           Keep it free for everyone.
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-          RentaMusha has no paywall, no listing fees and no adverts. If it helped you find a home or a good
-          tenant, you can chip in to cover hosting, the domain and safety checks. Never required.
+          There are no listing fees, ads or commission. Donations pay for hosting, the domain and the
+          time it takes to check listings and reports. Giving is optional.
         </p>
       </div>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-3">
         {[
-          { icon: <Sparkles size={18} />, title: 'Hosting & database', body: 'Supabase and GitHub Pages keep the lights on.' },
-          { icon: <Smartphone size={18} />, title: 'USSD & SMS later', body: 'Donations fund phone verification when we can afford it.' },
-          { icon: <Heart size={18} />, title: 'Safety reviews', body: 'Time spent checking reports and verifying landlords.' }
+          {
+            icon: <Sparkles size={18} />,
+            title: 'Hosting and database',
+            body: 'Supabase and GitHub Pages keep the site online.'
+          },
+          {
+            icon: <Smartphone size={18} />,
+            title: 'Phone checks later',
+            body: 'Donations will fund SMS and phone verification when we can afford it.'
+          },
+          {
+            icon: <Heart size={18} />,
+            title: 'Safety reviews',
+            body: 'Time spent checking reports and verifying landlords.'
+          }
         ].map((item) => (
           <div key={item.title} className="card p-4">
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-green-50 text-green-700">
@@ -88,7 +102,7 @@ export function SupportPage() {
             </>
           ) : (
             <p className="mt-3 text-xs leading-relaxed text-muted">
-              EcoCash merchant details are being finalised. WhatsApp the founder below to give now.
+              EcoCash details are not ready yet. WhatsApp the founder below if you want to give now.
             </p>
           )}
         </div>
@@ -98,19 +112,29 @@ export function SupportPage() {
             <Landmark size={17} className="text-green-700" /> Bank transfer
           </div>
           {hasBank ? (
-            <div className="mt-3 space-y-1 text-xs">
-              <p className="font-extrabold text-green-950">{donation.bankName}</p>
-              <p className="text-muted">{donation.bankAccountName}</p>
-              <p className="text-muted">Account: {donation.bankAccountNumber}</p>
-              <p className="text-muted">Branch: {donation.bankBranch}</p>
-              <div className="pt-2">
-                <CopyButton value={donation.bankAccountNumber} label="Copy account" />
+            <div className="mt-3 space-y-3 text-xs">
+              <div>
+                <p className="font-extrabold text-green-950">{donation.bankName}</p>
+                <p className="text-muted">{donation.bankAccountName}</p>
+                <p className="text-muted">Branch: {donation.bankBranch}</p>
               </div>
+              {donation.bankAccounts.map((account) => (
+                <div key={account.currency} className="rounded-xl bg-cream px-3 py-2.5">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wide text-muted">
+                    {account.currency} account
+                  </p>
+                  <p className="mt-0.5 text-sm font-extrabold tracking-wide text-green-950">
+                    {account.number}
+                  </p>
+                  <div className="mt-2">
+                    <CopyButton value={account.number} label={`Copy ${account.currency} account`} />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <p className="mt-3 text-xs leading-relaxed text-muted">
-              Business bank details are being set up. We will never ask you to send money to a personal
-              account.
+              Bank details are not ready yet. We will publish them here, never on a personal account.
             </p>
           )}
         </div>
@@ -132,10 +156,10 @@ export function SupportPage() {
       </div>
 
       <div className="card mt-8 p-5 sm:p-7">
-        <h2 className="text-lg font-extrabold text-green-950">I have donated</h2>
+        <h2 className="font-display text-2xl font-semibold text-green-950">I have sent a donation</h2>
         <p className="mt-1 text-sm text-muted">
-          Tell us the reference so we can thank you and keep the books straight. Your name is only shown if
-          you tick the box in your message.
+          Send the reference so we can match it and thank you. Your name is only shown if you say it
+          is okay.
         </p>
         <form onSubmit={submit} className="mt-5 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -174,13 +198,13 @@ export function SupportPage() {
               maxLength={1000}
               value={message}
               onChange={(event) => setMessage(event.target.value)}
-              placeholder="Keep up the good work…"
+              placeholder="Optional message"
             />
           </Field>
           <button className="btn-primary w-full sm:w-auto" disabled={sending}>
             {sending ? (
               <>
-                <Loader2 size={16} className="animate-spin" /> Sending…
+                <Loader2 size={16} className="animate-spin" /> Sending...
               </>
             ) : (
               'Send confirmation'
@@ -190,10 +214,10 @@ export function SupportPage() {
       </div>
 
       <div className="mt-6 rounded-2xl bg-sand px-5 py-4 text-center">
-        <p className="text-sm font-extrabold text-green-950">Thank you to our supporters</p>
+        <p className="text-sm font-extrabold text-green-950">Supporters</p>
         <p className="mt-1 text-xs text-muted">
-          Every contribution, big or small, keeps a home listing free for someone who needs it. Supporters
-          are listed only with permission.
+          We list supporters only with permission. Every donation goes towards the site, not to a
+          middleman.
         </p>
       </div>
     </div>
