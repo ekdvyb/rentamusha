@@ -1,0 +1,463 @@
+import { publicStorageUrl, supabase } from './supabase'
+import type {
+  Conversation,
+  Donation,
+  LandlordLead,
+  LandlordLeadStatus,
+  Listing,
+  ListingPhoto,
+  ListingPublic,
+  ListingStatus,
+  Message,
+  Profile,
+  Report,
+  ReportStatus
+} from './types'
+
+export function photoUrl(photo: ListingPhoto | null | undefined) {
+  if (!photo) return ''
+  if (photo.url) return photo.url
+  if (photo.storage_path) return publicStorageUrl('listing-photos', photo.storage_path)
+  return ''
+}
+
+export function coverUrl(listing: Pick<ListingPublic, 'cover_url' | 'cover_path'>) {
+  if (listing.cover_url) return listing.cover_url
+  if (listing.cover_path) return publicStorageUrl('listing-photos', listing.cover_path)
+  return ''
+}
+
+export interface ListingFilters {
+  q?: string
+  suburb?: string
+  minRent?: number
+  maxRent?: number
+  bedrooms?: number
+  propertyType?: string
+  furnished?: boolean
+  verifiedOnly?: boolean
+  sort?: 'newest' | 'rent_asc' | 'rent_desc'
+}
+
+export async function fetchListings(filters: ListingFilters = {}, limit = 24, offset = 0) {
+  let query = supabase.from('listings_public').select('*', { count: 'exact' })
+
+  const q = filters.q?.trim().replace(/[%,()'"\\]/g, ' ')
+  if (q) {
+    query = query.or(`title.ilike.%${q}%,suburb.ilike.%${q}%,description.ilike.%${q}%`)
+  }
+  if (filters.suburb) query = query.ilike('suburb', filters.suburb)
+  if (filters.minRent != null) query = query.gte('rent_usd', filters.minRent)
+  if (filters.maxRent != null) query = query.lte('rent_usd', filters.maxRent)
+  if (filters.bedrooms != null) query = query.gte('bedrooms', filters.bedrooms)
+  if (filters.propertyType) query = query.eq('property_type', filters.propertyType)
+  if (filters.furnished) query = query.eq('furnished', true)
+  if (filters.verifiedOnly) query = query.eq('verified', true)
+
+  if (filters.sort === 'rent_asc') query = query.order('rent_usd', { ascending: true })
+  else if (filters.sort === 'rent_desc') query = query.order('rent_usd', { ascending: false })
+  else query = query.order('created_at', { ascending: false })
+
+  const { data, error, count } = await query.range(offset, offset + limit - 1)
+  if (error) throw error
+  return { listings: (data ?? []) as ListingPublic[], count: count ?? 0 }
+}
+
+export async function fetchFeatured(limit = 6) {
+  const { data, error } = await supabase
+    .from('listings_public')
+    .select('*')
+    .order('featured', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return (data ?? []) as ListingPublic[]
+}
+
+export interface ListingDetailResult {
+  listing: Listing | ListingPublic
+  photos: ListingPhoto[]
+  landlord: Profile | null
+  privateView: boolean
+}
+
+export async function fetchListingDetail(
+  id: string,
+  authenticated: boolean
+): Promise<ListingDetailResult | null> {
+  if (authenticated) {
+    const { data, error } = await supabase.from('listings').select('*').eq('id', id).maybeSingle()
+    if (error) throw error
+    if (data) {
+      const [photosResult, landlordResult] = await Promise.all([
+        supabase.from('listing_photos').select('*').eq('listing_id', id).order('sort_order'),
+        supabase.from('profiles').select('*').eq('id', data.landlord_id).maybeSingle()
+      ])
+      return {
+        listing: data as Listing,
+        photos: (photosResult.data ?? []) as ListingPhoto[],
+        landlord: (landlordResult.data ?? null) as Profile | null,
+        privateView: true
+      }
+    }
+  }
+
+  const { data, error } = await supabase
+    .from('listings_public')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return null
+
+  const { data: photos } = await supabase
+    .from('listing_photos')
+    .select('*')
+    .eq('listing_id', id)
+    .order('sort_order')
+
+  return {
+    listing: data as ListingPublic,
+    photos: (photos ?? []) as ListingPhoto[],
+    landlord: null,
+    privateView: false
+  }
+}
+
+export async function recordListingView(id: string) {
+  await supabase.rpc('increment_listing_views', { p_listing_id: id })
+}
+
+export async function fetchSavedIds(userId: string) {
+  const { data, error } = await supabase
+    .from('saved_listings')
+    .select('listing_id')
+    .eq('user_id', userId)
+  if (error) throw error
+  return (data ?? []).map((row) => row.listing_id as string)
+}
+
+export async function fetchSavedListings(userId: string) {
+  const ids = await fetchSavedIds(userId)
+  if (!ids.length) return []
+  const { data, error } = await supabase.from('listings_public').select('*').in('id', ids)
+  if (error) throw error
+  const byId = new Map(((data ?? []) as ListingPublic[]).map((listing) => [listing.id, listing]))
+  return ids.map((id) => byId.get(id)).filter((listing): listing is ListingPublic => Boolean(listing))
+}
+
+export async function saveListing(userId: string, listingId: string) {
+  const { error } = await supabase
+    .from('saved_listings')
+    .insert({ user_id: userId, listing_id: listingId })
+  if (error && error.code !== '23505') throw error
+}
+
+export async function unsaveListing(userId: string, listingId: string) {
+  const { error } = await supabase
+    .from('saved_listings')
+    .delete()
+    .eq('user_id', userId)
+    .eq('listing_id', listingId)
+  if (error) throw error
+}
+
+export async function startConversation(listingId: string) {
+  const { data, error } = await supabase.rpc('start_conversation', { p_listing_id: listingId })
+  if (error) throw error
+  return data as string
+}
+
+export async function fetchConversations(userId: string) {
+  const { data, error } = await supabase
+    .from('conversations')
+    .select(
+      `*,
+      listing:listings(title, suburb, listing_photos(storage_path, url, sort_order)),
+      tenant:profiles!conversations_tenant_id_fkey(id, full_name, avatar_url),
+      landlord:profiles!conversations_landlord_id_fkey(id, full_name, avatar_url)`
+    )
+    .or(`tenant_id.eq.${userId},landlord_id.eq.${userId}`)
+    .order('last_message_at', { ascending: false })
+  if (error) throw error
+  const conversations = (data ?? []) as Conversation[]
+  if (!conversations.length) return { conversations, unread: {} as Record<string, number> }
+
+  const ids = conversations.map((conversation) => conversation.id)
+  const { data: unreadRows } = await supabase
+    .from('messages')
+    .select('conversation_id')
+    .in('conversation_id', ids)
+    .neq('sender_id', userId)
+    .is('read_at', null)
+
+  const unread: Record<string, number> = {}
+  for (const row of unreadRows ?? []) {
+    unread[row.conversation_id] = (unread[row.conversation_id] ?? 0) + 1
+  }
+  return { conversations, unread }
+}
+
+export async function fetchConversation(id: string) {
+  const { data, error } = await supabase
+    .from('conversations')
+    .select(
+      `*,
+      listing:listings(id, title, suburb, landlord_id, listing_photos(storage_path, url, sort_order)),
+      tenant:profiles!conversations_tenant_id_fkey(id, full_name, avatar_url),
+      landlord:profiles!conversations_landlord_id_fkey(id, full_name, avatar_url)`
+    )
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw error
+  return data as Conversation | null
+}
+
+export async function fetchMessages(conversationId: string) {
+  const { data, error } = await supabase
+    .from('messages')
+    .select('*')
+    .eq('conversation_id', conversationId)
+    .order('created_at', { ascending: true })
+  if (error) throw error
+  return (data ?? []) as Message[]
+}
+
+export async function sendMessage(conversationId: string, senderId: string, body: string) {
+  const { data, error } = await supabase
+    .from('messages')
+    .insert({ conversation_id: conversationId, sender_id: senderId, body: body.trim() })
+    .select('*')
+    .single()
+  if (error) throw error
+  return data as Message
+}
+
+export async function markConversationRead(conversationId: string) {
+  await supabase.rpc('mark_conversation_read', { p_conversation_id: conversationId })
+}
+
+export async function fetchMyListings(userId: string) {
+  const { data, error } = await supabase
+    .from('listings')
+    .select('*, listing_photos(id, storage_path, url, sort_order)')
+    .eq('landlord_id', userId)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []) as (Listing & { listing_photos: ListingPhoto[] })[]
+}
+
+export async function fetchListingForEdit(id: string) {
+  const { data, error } = await supabase
+    .from('listings')
+    .select('*, listing_photos(id, storage_path, url, sort_order)')
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw error
+  return data as (Listing & { listing_photos: ListingPhoto[] }) | null
+}
+
+export async function createListing(payload: Record<string, unknown>) {
+  const { data, error } = await supabase.from('listings').insert(payload).select('id').single()
+  if (error) throw error
+  return data.id as string
+}
+
+export async function updateListing(id: string, payload: Record<string, unknown>) {
+  const { error } = await supabase.from('listings').update(payload).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteListing(id: string) {
+  const { error } = await supabase.from('listings').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function insertListingPhotos(
+  rows: { listing_id: string; storage_path: string; url: string; alt?: string; sort_order: number }[]
+) {
+  if (!rows.length) return
+  const { error } = await supabase.from('listing_photos').insert(rows)
+  if (error) throw error
+}
+
+export async function deleteListingPhoto(photo: ListingPhoto) {
+  if (photo.storage_path) {
+    await supabase.storage.from('listing-photos').remove([photo.storage_path])
+  }
+  const { error } = await supabase.from('listing_photos').delete().eq('id', photo.id)
+  if (error) throw error
+}
+
+export async function renewListing(id: string) {
+  const { error } = await supabase.rpc('renew_listing', { p_listing_id: id })
+  if (error) throw error
+}
+
+export async function setListingStatus(
+  id: string,
+  status: ListingStatus,
+  rejectionReason?: string
+) {
+  const { error } = await supabase
+    .from('listings')
+    .update({ status, rejection_reason: rejectionReason ?? null })
+    .eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchProfile(id: string) {
+  const { data, error } = await supabase.from('profiles').select('*').eq('id', id).maybeSingle()
+  if (error) throw error
+  return data as Profile | null
+}
+
+export async function updateProfile(id: string, patch: Record<string, unknown>) {
+  const { error } = await supabase.from('profiles').update(patch).eq('id', id)
+  if (error) throw error
+}
+
+export async function submitReport(input: {
+  listing_id: string
+  reporter_id: string
+  reason: string
+  details: string
+}) {
+  const { error } = await supabase.from('reports').insert(input)
+  if (error) throw error
+}
+
+export async function submitDonation(input: {
+  name: string
+  amount: number | null
+  reference: string
+  message: string
+}) {
+  const { error } = await supabase.from('donations').insert({
+    name: input.name || null,
+    amount: input.amount,
+    reference: input.reference || null,
+    message: input.message || null,
+    currency: 'USD',
+    status: 'pending'
+  })
+  if (error) throw error
+}
+
+export async function fetchStats() {
+  const [homes, landlords] = await Promise.all([
+    supabase.from('listings_public').select('id', { count: 'exact', head: true }),
+    supabase.from('profiles_public').select('id', { count: 'exact', head: true }).eq('role', 'landlord')
+  ])
+  return { homes: homes.count ?? 0, landlords: landlords.count ?? 0 }
+}
+
+export async function submitLandlordLead(input: {
+  fullName: string
+  phone: string
+  email?: string
+  suburb?: string
+  properties?: number | null
+  message?: string
+}) {
+  const { error } = await supabase.rpc('request_landlord_callback', {
+    p_full_name: input.fullName,
+    p_phone: input.phone,
+    p_email: input.email || null,
+    p_suburb: input.suburb || null,
+    p_properties: input.properties ?? null,
+    p_message: input.message || null
+  })
+  if (error) throw error
+}
+
+// ---------------------------------------------------------------------------
+// Admin
+// ---------------------------------------------------------------------------
+export async function fetchAdminListings() {
+  const { data, error } = await supabase
+    .from('listings')
+    .select('*, landlord:profiles!listings_landlord_id_fkey(full_name, phone, verified, account_type)')
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (error) throw error
+  return data ?? []
+}
+
+export async function fetchAdminLandlords() {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .in('role', ['landlord', 'admin'])
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []) as Profile[]
+}
+
+export async function setLandlordVerified(id: string, verified: boolean) {
+  const { error } = await supabase.from('profiles').update({ verified }).eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchReports() {
+  const { data, error } = await supabase
+    .from('reports')
+    .select('*, listings(title)')
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (error) throw error
+  return (data ?? []) as Report[]
+}
+
+export async function setReportStatus(id: string, status: ReportStatus) {
+  const { error } = await supabase
+    .from('reports')
+    .update({ status, resolved_at: status === 'open' ? null : new Date().toISOString() })
+    .eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchDonations() {
+  const { data, error } = await supabase
+    .from('donations')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (error) throw error
+  return (data ?? []) as Donation[]
+}
+
+export async function setDonationStatus(id: string, status: 'pending' | 'confirmed' | 'declined') {
+  const { error } = await supabase.from('donations').update({ status }).eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchAdminCounts() {
+  const [pending, openReports, landlords, newLeads] = await Promise.all([
+    supabase.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+    supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'landlord'),
+    supabase.from('landlord_leads').select('id', { count: 'exact', head: true }).eq('status', 'new')
+  ])
+  return {
+    pending: pending.count ?? 0,
+    openReports: openReports.count ?? 0,
+    landlords: landlords.count ?? 0,
+    newLeads: newLeads.count ?? 0
+  }
+}
+
+export async function fetchLandlordLeads() {
+  const { data, error } = await supabase
+    .from('landlord_leads')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(200)
+  if (error) throw error
+  return (data ?? []) as LandlordLead[]
+}
+
+export async function setLandlordLeadStatus(id: string, status: LandlordLeadStatus) {
+  const { error } = await supabase.from('landlord_leads').update({ status }).eq('id', id)
+  if (error) throw error
+}

@@ -1,0 +1,110 @@
+import { Link } from 'react-router-dom'
+import { AlertTriangle, CheckCircle2, Flag, ShieldCheck } from 'lucide-react'
+import { SAFETY_TIPS } from '../lib/content'
+
+const redFlags = [
+  'The rent is far below the market for the suburb.',
+  'The “landlord” refuses a viewing or says they are out of the country.',
+  'They ask for EcoCash before you have seen the house.',
+  'Photos look like a hotel or appear on other websites.',
+  'They pressure you to pay today because “someone else wants it”.',
+  'They will not share a rates bill, title deed or owner mandate.'
+]
+
+const checklist = [
+  'View the home in person, in daylight.',
+  'Meet the owner or a registered agent — ask for ID.',
+  'Ask for the rates bill or title deed and check the address.',
+  'Take photos of the house and the meter readings.',
+  'Get a written receipt for every payment.',
+  'Keep the landlord’s phone number and your chat history.'
+]
+
+export function SafetyPage() {
+  return (
+    <div className="container-x max-w-4xl py-8 lg:py-12">
+      <div className="text-center">
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-green-50 text-green-700">
+          <ShieldCheck size={26} />
+        </div>
+        <p className="mt-4 text-xs font-extrabold uppercase tracking-wider text-green-700">Safety guide</p>
+        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-green-950 sm:text-4xl">
+          Rent with your eyes open.
+        </h1>
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+          Most landlords are honest. A few are not. These habits protect your money and your time — and they
+          take less than ten minutes.
+        </p>
+      </div>
+
+      <div className="mt-8 grid gap-3 sm:grid-cols-2">
+        {SAFETY_TIPS.map((tip) => (
+          <div key={tip.title} className="card p-5">
+            <div className="grid h-9 w-9 place-items-center rounded-xl bg-green-50 text-green-700">
+              <CheckCircle2 size={18} />
+            </div>
+            <h2 className="mt-3 text-sm font-extrabold text-green-950">{tip.title}</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted">{tip.body}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div className="card p-5">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-red-800">
+            <AlertTriangle size={17} /> Red flags
+          </div>
+          <ul className="mt-3 space-y-2">
+            {redFlags.map((flag) => (
+              <li key={flag} className="flex items-start gap-2 text-xs leading-relaxed text-ink/80">
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" />
+                {flag}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="card p-5">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-green-900">
+            <ShieldCheck size={17} /> Before you pay
+          </div>
+          <ul className="mt-3 space-y-2">
+            {checklist.map((item) => (
+              <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-ink/80">
+                <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-green-600" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="mt-6 rounded-2xl bg-gold-50 p-5 ring-1 ring-gold-400/30">
+        <div className="flex items-start gap-3">
+          <Flag size={19} className="mt-0.5 shrink-0 text-gold-700" />
+          <div>
+            <h2 className="text-sm font-extrabold text-gold-900">See something wrong? Report it.</h2>
+            <p className="mt-1 text-xs leading-relaxed text-gold-800">
+              Every listing has a Report button. Tell us what happened — we review every report and remove
+              listings that break the rules. If you have lost money, report the case to the Zimbabwe Republic
+              Police as well.
+            </p>
+            <Link to="/search" className="btn-gold btn-sm mt-3">
+              Find a listing to report
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6 text-center">
+        <p className="text-xs text-muted">
+          Need to speak to a person? WhatsApp the founder on{' '}
+          <a className="font-bold text-green-700" href="https://wa.me/263772527284">
+            +263 772 527 284
+          </a>
+          .
+        </p>
+      </div>
+    </div>
+  )
+}

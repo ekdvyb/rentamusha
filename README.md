@@ -1,0 +1,307 @@
+# RentaMusha
+
+A free, human-reviewed rental marketplace for Harare, Zimbabwe. Landlords list properties directly; tenants browse honest listings and contact the owner without paying agent commission.
+
+The site is a static **Vite + React + Tailwind** app deployed to **GitHub Pages**, backed by **Supabase** for authentication, Postgres, photo storage and realtime chat.
+
+> **Pilot status:** Harare only, free for landlords and tenants. No paywall and no commission. Optional donations keep the site running.
+
+---
+
+## What is included
+
+### For landlords
+- Free landlord accounts with email/password or Google sign-in.
+- Four-step listing wizard with **in-browser WebP compression** (up to 16 photos).
+- Structured details tenants actually ask for: water source and reliability, electricity, security, amenities, house rules and availability.
+- Approximate map pin; exact address and phone number stay hidden from the public.
+- Landlord dashboard: views, enquiries, edit, renew, mark rented, delete.
+- Direct in-app chat with tenants, plus WhatsApp and phone links for signed-in users.
+- **Call-back request pipeline** for landlords who are not ready to self-serve. Leads are stored in Supabase and managed from the admin console.
+
+### For tenants
+- Public browsing and search by suburb, budget, bedrooms, property type, furnished and verified.
+- Listing detail pages with photos, honest condition notes and an approximate location.
+- Saved homes, in-app chat and report-a-listing flow.
+- Contact details revealed only after sign-in.
+
+### For admins
+- Approve, reject, suspend, verify and feature listings.
+- Verify landlords.
+- Review reports and donations.
+- Work the landlord lead pipeline: new → contacted → converted / closed.
+
+### Security
+- Row Level Security is enabled on every table from day one.
+- Landlords can only edit their own listings.
+- Users can only read conversations and messages they belong to.
+- Storage policies restrict photo writes to the owner’s folder.
+- The public site uses the **anon key** only. The service-role key is never shipped to the browser.
+
+---
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| Frontend | React 18, TypeScript, Vite 6 |
+| Styling | Tailwind CSS, Manrope variable font |
+| Routing | React Router `HashRouter` (GitHub Pages friendly) |
+| Maps | Leaflet + OpenStreetMap |
+| Icons | Lucide |
+| Auth & data | Supabase (Auth, Postgres, Storage, Realtime) |
+| Hosting | GitHub Pages via GitHub Actions |
+| PWA | `vite-plugin-pwa` (installable, offline shell) |
+
+---
+
+## Local setup
+
+### 1. Install dependencies
+
+```bash
+cd rentamusha
+npm install
+```
+
+### 2. Create `.env.local`
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in the Supabase project URL and **anon** key:
+
+```env
+VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_BASE=/
+```
+
+The anon key is designed to be public. RLS protects the data.
+
+### 3. Run the dev server
+
+```bash
+npm run dev
+```
+
+Open <http://localhost:5173>.
+
+### 4. Build and typecheck
+
+```bash
+npm run typecheck
+npm run build
+npm run preview
+```
+
+---
+
+## Supabase setup
+
+### 1. Create a project
+
+Create a project in the [Supabase dashboard](https://supabase.com/dashboard). The current pilot uses the Frankfurt region (`eu-central-1`), the closest available region for Zimbabwe.
+
+### 2. Push the schema
+
+Install the Supabase CLI, then link and push:
+
+```bash
+supabase link --project-ref YOUR_PROJECT_REF
+supabase db push
+```
+
+Migrations live in `supabase/migrations/`:
+
+- `20261126090000_init.sql` — profiles, listings, photos, conversations, messages, saved listings, reports, donations, triggers, RLS, RPCs and storage buckets.
+- `20261126100000_landlord_leads.sql` — landlord call-back requests and the `request_landlord_callback` RPC.
+
+### 3. Configure Auth
+
+In **Authentication → URL Configuration**:
+
+- **Site URL:** `https://YOUR-GITHUB-USERNAME.github.io/rentamusha/`
+- **Redirect URLs:**
+  - `https://YOUR-GITHUB-USERNAME.github.io/rentamusha/`
+  - `http://localhost:5173/**`
+
+In **Authentication → Providers → Email**, enable email/password. For a smooth pilot, enable **Confirm email** off (auto-confirm) or configure SMTP before launch.
+
+Google sign-in is optional. To enable it:
+
+1. Create an OAuth client in Google Cloud Console.
+2. Add the Supabase callback URL as an authorised redirect URI:
+   `https://YOUR-PROJECT.supabase.co/auth/v1/callback`
+3. Paste the client ID and secret into **Authentication → Providers → Google**.
+4. Add your site and localhost URLs to the Google authorised JavaScript origins.
+
+### 4. Bootstrap the admin account
+
+The admin account is created with the service-role key from your machine. It is **not** part of the public site.
+
+```bash
+SUPABASE_URL=https://YOUR-PROJECT.supabase.co \
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key \
+ADMIN_EMAIL=you@example.com \
+ADMIN_PASSWORD='a-strong-password' \
+ADMIN_NAME='Your Name' \
+npm run seed
+```
+
+This script only creates/updates the admin profile. It does **not** create fake listings or upload stock photos — real landlords create their own listings through the site.
+
+### 5. Storage buckets
+
+The initial migration creates two public buckets with RLS policies:
+
+- `listing-photos` — listing images, written to `{user_id}/...`
+- `avatars` — profile photos, written to `{user_id}/avatar.webp`
+
+No manual bucket setup is required.
+
+---
+
+## Deploy to GitHub Pages
+
+The workflow is in `.github/workflows/deploy.yml`.
+
+### 1. Add repository variables
+
+In **GitHub → Settings → Secrets and variables → Actions → Variables**, add:
+
+| Variable | Value |
+| --- | --- |
+| `VITE_SUPABASE_URL` | `https://YOUR-PROJECT.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | your anon key |
+| `VITE_BASE` | `/rentamusha/` |
+
+`VITE_BASE` must match the repository name. For a custom domain, set it to `/`.
+
+### 2. Enable Pages
+
+In **GitHub → Settings → Pages**, set **Source** to **GitHub Actions**.
+
+### 3. Push to `main`
+
+```bash
+git add .
+git commit -m "Launch RentaMusha landlord pilot"
+git push origin main
+```
+
+The workflow installs dependencies, builds the site and deploys the `dist` folder. The live URL is:
+
+```
+https://YOUR-GITHUB-USERNAME.github.io/rentamusha/
+```
+
+---
+
+## Project structure
+
+```
+rentamusha/
+├─ .github/workflows/deploy.yml   # GitHub Pages build + deploy
+├─ public/                        # brand assets, PWA icons, OG image
+├─ scripts/seed.mjs               # bootstrap the admin account
+├─ src/
+│  ├─ components/                 # Layout, ListingCard, maps, lead form, UI
+│  ├─ lib/                        # Supabase client, auth, API, types, content
+│  ├─ pages/                      # Home, ListProperty, Search, ListingDetail,
+│  │                              # Dashboard, NewListing, Inbox, Chat, Saved,
+│  │                              # Profile, Admin, Support, Safety, Legal
+│  ├─ App.tsx                     # HashRouter + providers + routes
+│  ├─ index.css                   # Tailwind + Leaflet + brand styles
+│  └─ main.tsx
+├─ supabase/migrations/           # schema, RLS, RPCs, storage policies
+├─ .env.example
+├─ index.html
+├─ tailwind.config.js
+└─ vite.config.ts
+```
+
+---
+
+## Landlord lead pipeline
+
+The public call-back form posts to the `request_landlord_callback` RPC, not directly to the table.
+
+- Anyone can submit a request without an account.
+- The RPC normalises the phone number and silently drops duplicate requests within 10 minutes.
+- Only admins can read or update leads.
+- The admin console shows new leads with click-to-call and WhatsApp actions.
+- Statuses: `new`, `contacted`, `converted`, `closed`.
+
+This gives the team a real acquisition pipeline before a landlord is ready to create an account.
+
+---
+
+## Data model at a glance
+
+| Table | Purpose |
+| --- | --- |
+| `profiles` | User profile, role (`tenant` / `landlord` / `admin`), contact details, verification |
+| `listings` | Property details, private address and exact coordinates |
+| `listing_photos` | Ordered photos, storage path or external URL |
+| `conversations` | One thread per tenant + listing |
+| `messages` | Realtime chat messages and read receipts |
+| `saved_listings` | Tenant shortlist |
+| `reports` | Abuse/fraud reports with status |
+| `donations` | Optional supporter records |
+| `landlord_leads` | Call-back requests from prospective landlords |
+
+Public views:
+
+- `listings_public` — safe listing fields + cover photo + landlord display name/badge, no address or contact details.
+- `profiles_public` — safe landlord display fields.
+
+Key RPCs:
+
+- `start_conversation(listing_id)`
+- `mark_conversation_read(conversation_id)`
+- `increment_listing_views(listing_id)`
+- `renew_listing(listing_id)`
+- `request_landlord_callback(...)`
+
+---
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite on `0.0.0.0:5173` |
+| `npm run typecheck` | TypeScript checks |
+| `npm run build` | Typecheck + production build |
+| `npm run preview` | Preview the production build |
+| `npm run seed` | Create/update the admin account (requires service-role env vars) |
+
+---
+
+## Configuration notes
+
+- **Base path:** `VITE_BASE` controls Vite’s `base`. GitHub Pages project sites need `/<repo>/`; local dev uses `/`.
+- **Auth redirects:** the app uses PKCE and stores the intended return path in `sessionStorage` under `rentamusha:returnTo`, so Google OAuth returns cleanly to a hash route.
+- **Photos:** compressed to WebP in the browser before upload (`browser-image-compression`). Max 16 per listing, max 0.5 MB / 1600 px.
+- **Maps:** OpenStreetMap tiles via Leaflet. Exact pins are only shown to signed-in users; public pages use an approximate suburb pin.
+- **Donations:** `src/lib/content.ts` contains placeholder EcoCash and bank details. Replace them before promoting the Support page. The UI handles placeholders gracefully until then.
+- **Legal:** the Terms/Privacy page is a practical pilot draft, not legal advice. Have it reviewed for Zimbabwe before scaling.
+
+---
+
+## Before a public launch
+
+- [ ] Replace the founder phone/email and donation details in `src/lib/content.ts`.
+- [ ] Configure SMTP and turn email confirmation back on.
+- [ ] Review the Terms, Privacy and landlord rules with a Zimbabwean lawyer.
+- [ ] Add a real custom domain and update `VITE_BASE`, canonical URL and Supabase redirect URLs.
+- [ ] Seed the first real listings with landlord consent — no stock photos.
+- [ ] Set up a simple moderation rota for reports and leads.
+- [ ] Add analytics (privacy-friendly) and error monitoring.
+
+---
+
+## Licence
+
+Private pilot project. All brand assets and listing content belong to RentaMusha.
