@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>RentaMusha Developer to Store Guide</title>
+<style>
+@font-face { font-family: Manrope; src: url('../dist/assets/manrope-latin-wght-normal-DWlqe-xm.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: Fraunces; src: url('../dist/assets/fraunces-latin-wght-normal-ukD16Tqj.woff2') format('woff2'); font-weight: 100 900; }
+
+@page { size: A4; margin: 17mm 16mm 18mm; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: Manrope, Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.5;
+  color: #17332a;
+  background: #ffffff;
+}
+h1, h2, h3, h4 { font-family: Fraunces, Georgia, serif; color: #052d20; margin: 0 0 8pt; line-height: 1.18; }
+h1 { font-size: 22pt; }
+h2 { font-size: 15pt; margin-top: 4pt; }
+h3 { font-size: 11.5pt; margin-top: 14pt; }
+h4 { font-size: 10pt; margin-top: 10pt; }
+p { margin: 0 0 7pt; }
+ul, ol { margin: 0 0 8pt; padding-left: 17pt; }
+li { margin-bottom: 3pt; }
+a { color: #0b6e4f; text-decoration: none; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.3pt; background: #eef4f0; padding: 0.5pt 3pt; border-radius: 3pt; }
+pre {
+  background: #072d21;
+  color: #eaf6ef;
+  padding: 9pt 10pt;
+  border-radius: 5pt;
+  font-size: 7.8pt;
+  line-height: 1.42;
+  white-space: pre-wrap;
+  margin: 0 0 9pt;
+}
+pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 9pt; font-size: 8.6pt; }
+th, td { border: 0.5pt solid #cddbd4; padding: 5pt 6pt; vertical-align: top; text-align: left; }
+th { background: #0b6e4f; color: #ffffff; font-weight: 800; }
+tr:nth-child(even) td { background: #f6faf7; }
+.callout {
+  border-left: 3pt solid #f2b134;
+  background: #fbf6e9;
+  padding: 7pt 9pt;
+  margin: 0 0 9pt;
+  border-radius: 0 4pt 4pt 0;
+}
+.warn {
+  border-left-color: #a33b2a;
+  background: #fbefec;
+}
+.muted { color: #60756b; }
+.small { font-size: 8.5pt; }
+.tag {
+  display: inline-block;
+  background: #0b6e4f;
+  color: #fff;
+  border-radius: 999pt;
+  padding: 2pt 7pt;
+  font-size: 7.6pt;
+  font-weight: 800;
+  letter-spacing: 0.4pt;
+  margin-right: 4pt;
+}
+.chapter { break-before: page; }
+.cover {
+  height: 263mm;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(140deg, #052d20 0%, #063b2a 58%, #031b13 100%);
+  color: #ffffff;
+  padding: 28mm 24mm;
+  break-after: page;
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size: 14mm 14mm;
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  width: 180mm;
+  height: 180mm;
+  right: -60mm;
+  top: -55mm;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242,177,52,.24) 0%, rgba(242,177,52,0) 68%);
+}
+.cover-inner { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; }
+.brand { display: flex; align-items: center; gap: 9pt; }
+.brand img { width: 14mm; height: 14mm; }
+.brand b { font-family: Fraunces, Georgia, serif; font-size: 16pt; }
+.brand b span { color: #f2b134; }
+.cover .kicker { margin-top: 42mm; color: #f8c94e; font-size: 9pt; font-weight: 800; letter-spacing: 2pt; text-transform: uppercase; }
+.cover h1 { color: #ffffff; font-size: 38pt; line-height: 1.04; letter-spacing: -1pt; margin-top: 10mm; max-width: 150mm; }
+.cover .sub { color: rgba(255,255,255,.72); font-size: 13pt; line-height: 1.55; max-width: 145mm; margin-top: 8mm; }
+.cover .meta { margin-top: auto; border-top: 0.5pt solid rgba(255,255,255,.2); padding-top: 8mm; display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; font-size: 9pt; }
+.cover .meta b { display: block; color: #f8c94e; font-size: 8pt; letter-spacing: 1pt; text-transform: uppercase; margin-bottom: 2mm; }
+.cover .url { position: absolute; right: 0; bottom: 8mm; color: rgba(255,255,255,.5); font-size: 9pt; font-weight: 800; }
+.toc { break-before: page; }
+.toc h1 { margin-bottom: 14pt; }
+.toc ol { list-style: none; padding: 0; margin: 0; }
+.toc li { border-bottom: 0.5pt solid #d9e4de; padding: 7pt 0; font-weight: 700; }
+.toc li span { display: block; font-weight: 400; color: #60756b; font-size: 8.5pt; margin-top: 2pt; }
+.footer-note { margin-top: 12pt; font-size: 8.5pt; color: #60756b; }
+hr { border: 0; border-top: 0.5pt solid #d9e4de; margin: 12pt 0; }
+.page-break { break-before: page; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover-inner">
+    <div class="brand"><img src="../public/logo.svg" alt="" /><b>Renta<span>Musha</span></b></div>
+    <div class="kicker">Launch manual</div>
+    <h1>Developer to Store Guide</h1>
+    <p class="sub">A practical build, deploy, domain, Google Play and iOS roadmap for the RentaMusha Harare rental marketplace.</p>
+    <div class="meta">
+      <div><b>Version</b>1.0, 27 November 2026</div>
+      <div><b>App version</b>0.1.0, versionCode 1</div>
+      <div><b>Canonical site</b>https://rentamusha.co.zw/</div>
+      <div><b>Current live link</b>https://ekdvyb.github.io/rentamusha/</div>
+      <div><b>Repository</b>github.com/ekdvyb/rentamusha</div>
+      <div><b>Status</b>Harare pilot, free at launch</div>
+      <div><b>Audience</b>Founder, developer, release manager</div>
+    </div>
+    <div class="url">rentamusha.co.zw</div>
+  </div>
+</section>
+
+<section class="toc">
+  <h1>Contents</h1>
+  <ol>
+    <li>Product scope and launch position<span>What the service does, what it refuses to do, and what is true at launch.</span></li>
+    <li>System architecture<span>Stack, repository layout, routes, data model, security model and admin tools.</span></li>
+    <li>Local development setup<span>Prerequisites, environment variables, commands and safe handling of keys.</span></li>
+    <li>Supabase setup and operations<span>Migrations, auth, storage, RLS, RPCs, admin bootstrap and daily care.</span></li>
+    <li>Web deployment and custom domain<span>GitHub Pages workflow, DNS records, HTTPS, verification and troubleshooting.</span></li>
+    <li>Android release build<span>Keystore, Capacitor sync, Gradle, signed AAB and APK, verification and checksums.</span></li>
+    <li>Google Play Store submission<span>Store listing copy, graphics, data safety, app access, testing, rollout and updates.</span></li>
+    <li>Marketing asset pack<span>Store screenshots, social posts, wallpapers, flyer and content rules.</span></li>
+    <li>Admin moderation and site management<span>Daily queue, listing review, agent mandate gate, reports, leads, tenant refs, roles and bans.</span></li>
+    <li>iOS App Store roadmap<span>Prerequisites, Capacitor iOS, privacy label, TestFlight, submission and timeline.</span></li>
+    <li>Operations runbook and launch checklist<span>Preflight, secrets, monitoring, rollback and one-command reference.</span></li>
+    <li>Appendix<span>Exact paths, URLs, official references and release record.</span></li>
+  </ol>
+  <p class="footer-note">This document describes the current repository at commit 83f588c. The canonical site is https://rentamusha.co.zw/, but DNS is still pending. Until DNS points to GitHub Pages, the published live link is https://ekdvyb.github.io/rentamusha/. Verify live console settings before each release because platform rules and dashboard labels change.</p>
+</section>
+
+<section class="chapter">
+  <h1>Chapter 1. Product scope and launch position</h1>
+
+  <h2>1.1 The product in one paragraph</h2>
+  <p>RentaMusha is a free, owner-first rental marketplace for Harare, Zimbabwe. Landlords list directly, tenants sign in before contact details appear, and registered agents may list only with a written owner mandate. Every listing is checked by a person. There is no listing fee, no commission, no hidden markup and no viewing fee. Optional support keeps the service running and never unlocks features.</p>
+
+  <h2>1.2 Launch principles</h2>
+  <table>
+    <tr><th>Principle</th><th>What it means in the product</th></tr>
+    <tr><td>Owner first</td><td>The owner lists, sets the rent, answers enquiries and arranges the viewing. Agents need a written mandate and an admin check.</td></tr>
+    <tr><td>Private by default</td><td>Phone numbers and street addresses are hidden from public browsing and shown only to signed-in users.</td></tr>
+    <tr><td>No pay to view</td><td>Tenants never pay to see a house. Dubious WhatsApp viewing groups that charge before a viewing are a target problem.</td></tr>
+    <tr><td>Traceable agents</td><td>Every verified agent has an 8-character code and a public lookup that shows verification and owner link, never the owner phone.</td></tr>
+    <tr><td>Private neighbour leads</td><td>Tenant recommendations require consent, get a reference code, and are never public reviews.</td></tr>
+    <tr><td>Honest launch data</td><td>No invented listings, prices, photos, testimonials or user counts. Empty states are expected while the first real listings arrive.</td></tr>
+    <tr><td>Privacy-safe support</td><td>The support page opens EcoCash and shares payment details privately on request. No payment number or bank account appears in the app, bundle, docs or marketing assets.</td></tr>
+  </table>
+
+  <h2>1.3 What is live in this build</h2>
+  <ul>
+    <li>Public browsing and search with a curated 73-entry Harare suburb picker plus free text Other for outlying areas.</li>
+    <li>Four-step landlord listing wizard with in-browser WebP compression of up to 16 photos.</li>
+    <li>Structured listing details such as water, electricity, security, amenities, house rules and availability.</li>
+    <li>Approximate map pin for search, with exact address and phone kept private.</li>
+    <li>Landlord dashboard for enquiries, edits, renewals, mark rented and deletion.</li>
+    <li>In-app messaging with previews, unread counts, read receipts, quick replies and realtime updates.</li>
+    <li>Agent registration at <code>/#/agents</code>, public lookup by phone or code, and admin mandate gate.</li>
+    <li>Private tenant recommendation at <code>/#/recommend-tenant</code>, with consent and a reference code.</li>
+    <li>Call-back leads for landlords who are not ready to self-serve, and a separate Sell your home interest path.</li>
+    <li>Admin console at <code>/#/admin</code> with overview, needs attention, activity log, roles, bans and tenant refs.</li>
+    <li>Account deletion from Profile and a legal-page deletion path for people who cannot sign in.</li>
+    <li>Email and password auth. Google sign-in is hidden unless <code>VITE_GOOGLE_AUTH=true</code>.</li>
+    <li>PWA install support, Android wrapper, marketing pack and Play listing copy.</li>
+  </ul>
+
+  <div class="callout"><b>Launch truth:</b> production currently has no real listings. Do not stage houses or add invented data to make the app look busy. Reviewers and first users must be told that an empty catalogue is expected.</div>
+
+  <h2>1.4 What is deliberately out of scope</h2>
+  <ul>
+    <li>Payments, deposits, commission, paid verification and paid viewing access.</li>
+    <li>Public reviews of tenants or landlords.</li>
+    <li>Phone OTP login. It is deferred.</li>
+    <li>For-sale property transactions. The Sell your home page collects interest only.</li>
+    <li>Cities outside Harare as curated picker entries. Outlying towns remain available through Other.</li>
+  </ul>
+</section>
+
+<section class="chapter">
+  <h1>Chapter 2. System architecture</h1>
+
+  <h2>2.1 Stack</h2>
+  <table>
+    <tr><th>Layer</th><th>Choice</th><th>Notes</th></tr>
+    <tr><td>Frontend</td><td>React 18, TypeScript, Vite 6</td><td>Static build, fast local iteration.</td></tr>
+    <tr><td>Styling</td><td>Tailwind CSS 3, Manrope and Fraunces variable fonts</td><td>Brand typography is shared with marketing graphics.</td></tr>
+    <tr><td>Routing</td><td>React Router HashRouter</td><td>Works on GitHub Pages without server rewrites.</td></tr>
+    <tr><td>Maps</td><td>Leaflet and OpenStreetMap</td><td>Approximate pins only.</td></tr>
+    <tr><td>Icons</td><td>Lucide</td><td>No proprietary icon licence needed.</td></tr>
+    <tr><td>Backend</td><td>Supabase Auth, Postgres, Storage, Realtime</td><td>Anon key in the client, service-role key never shipped.</td></tr>
+    <tr><td>Hosting</td><td>GitHub Pages via GitHub Actions</td><td>Canonical custom domain is rentamusha.co.zw.</td></tr>
+    <tr><td>PWA</td><td>vite-plugin-pwa</td><td>Installable shell and offline app shell.</td></tr>
+    <tr><td>Android</td><td>Capacitor 8</td><td>Package com.rentamusha.app, signed AAB and APK.</td></tr>
+  </table>
+
+  <h2>2.2 Repository map</h2>
+  <pre><code>rentamusha/
+├─ .github/workflows/deploy.yml   # GitHub Pages build and deploy
+├─ public/                        # logo, favicon, icons, CNAME, OG image
+├─ scripts/seed.mjs               # bootstrap admin only, no fake listings
+├─ src/
+│  ├─ components/                 # Layout, cards, maps, lead forms, UI
+│  ├─ lib/                        # Supabase client, auth, API, types, content
+│  ├─ pages/                      # Home, Search, ListProperty, Agents, Admin,
+│  │                              # Inbox, Chat, Support, Safety, Legal and more
+│  ├─ App.tsx                     # HashRouter, providers and routes
+│  ├─ index.css                   # Tailwind, Leaflet and brand styles
+│  └─ main.tsx
+├─ supabase/migrations/           # schema, RLS, RPCs and storage policies
+├─ marketing/                     # Play copy, screenshots, social, flyer, wallpapers
+├─ release/                       # signed AAB and APK, local release record
+├─ android/                       # generated Capacitor Android project
+├─ docs/                          # this guide
+├─ .env.example
+├─ index.html
+└─ vite.config.ts</code></pre>
+
+  <h2>2.3 Main routes</h2>
+  <table>
+    <tr><th>Route</th><th>Purpose</th><th>Access</th></tr>
+    <tr><td><code>/#/</code></td><td>Home and owner-first explanation</td><td>Public</td></tr>
+    <tr><td><code>/#/search</code></td><td>Suburb, budget, bedroom and type search</td><td>Public browse, sign-in for contact</td></tr>
+    <tr><td><code>/#/list-your-property</code></td><td>Landlord pitch and call-back form</td><td>Public</td></tr>
+    <tr><td><code>/#/new-listing</code></td><td>Owner or mandated agent listing wizard</td><td>Signed in</td></tr>
+    <tr><td><code>/#/agents</code></td><td>Agent registration and public lookup</td><td>Public lookup, sign-in not required</td></tr>
+    <tr><td><code>/#/recommend-tenant</code></td><td>Private neighbour referral with consent</td><td>Public</td></tr>
+    <tr><td><code>/#/inbox</code>, <code>/#/chat</code></td><td>Messaging with read receipts and realtime</td><td>Signed in, participants only</td></tr>
+    <tr><td><code>/#/dashboard</code></td><td>Landlord listings, enquiries and tenant refs</td><td>Signed in landlord or agent</td></tr>
+    <tr><td><code>/#/admin</code></td><td>Oversight, mandate gate, roles and bans</td><td>Admin role only</td></tr>
+    <tr><td><code>/#/safety</code>, <code>/#/legal</code>, <code>/#/support</code></td><td>Safety guide, privacy and terms, optional support</td><td>Public</td></tr>
+  </table>
+
+  <h2>2.4 Data model at a glance</h2>
+  <table>
+    <tr><th>Table</th><th>Purpose</th></tr>
+    <tr><td><code>profiles</code></td><td>Profile, role, contact details and verification state.</td></tr>
+    <tr><td><code>listings</code></td><td>Property facts, private address and exact coordinates.</td></tr>
+    <tr><td><code>listing_photos</code></td><td>Ordered photos and storage paths.</td></tr>
+    <tr><td><code>conversations</code>, <code>messages</code></td><td>One thread per tenant and listing, realtime messages and read receipts.</td></tr>
+    <tr><td><code>saved_listings</code></td><td>Tenant shortlist.</td></tr>
+    <tr><td><code>reports</code></td><td>Abuse and fraud reports with status.</td></tr>
+    <tr><td><code>donations</code></td><td>Legacy table retained in schema. The current app does not write donation references.</td></tr>
+    <tr><td><code>landlord_leads</code></td><td>Call-back requests from prospective landlords.</td></tr>
+    <tr><td><code>agents</code></td><td>Agent registration, owner mandate fields, code and verification status.</td></tr>
+    <tr><td><code>tenant_recommendations</code></td><td>Private neighbour referrals with consent and status.</td></tr>
+    <tr><td><code>admin_activity</code></td><td>Read-only audit trail of admin and moderation actions.</td></tr>
+    <tr><td><code>user_flags</code></td><td>Private ban flags and reasons.</td></tr>
+  </table>
+  <p>Public views <code>listings_public</code> and <code>profiles_public</code> expose only safe fields. Address, contact details and exact coordinates are not in the public views.</p>
+
+  <h2>2.5 Security model</h2>
+  <ul>
+    <li>Row Level Security is enabled on every table from day one.</li>
+    <li>Landlords edit only their own listings. Users read only conversations they belong to.</li>
+    <li>Storage policies restrict photo writes to the user folder.</li>
+    <li>Public writes go through RPCs that normalise input, enforce consent and drop duplicates.</li>
+    <li>The browser uses only the anon key. The service-role key stays on the operator machine.</li>
+    <li>Agent verification is an admin action after a written owner mandate is checked.</li>
+  </ul>
+
+  <h2>2.6 Key RPCs</h2>
+  <p><code>register_agent</code>, <code>lookup_agent</code>, <code>request_landlord_callback</code>, <code>recommend_tenant</code>, <code>start_conversation</code>, <code>mark_conversation_read</code>, <code>increment_listing_views</code>, <code>delete_my_account</code>, <code>set_user_role</code> and <code>set_user_ban</code>.</p>
+</section>
+
+<section class="chapter">
+  <h1>Chapter 3. Local development setup</h1>
+
+  <h2>3.1 Prerequisites</h2>
+  <table>
+    <tr><th>Tool</th><th>Version used</th><th>Why</th></tr>
+    <tr><td>Node.js</td><td>22</td><td>Build and local dev server.</td></tr>
+    <tr><td>npm</td><td>Shipped with Node 22</td><td>Dependency installation.</td></tr>
+    <tr><td>Git</td><td>Any current version</td><td>Source control and deploy trigger.</td></tr>
+    <tr><td>Supabase CLI</td><td>Current stable</td><td>Link project and push migrations.</td></tr>
+    <tr><td>JDK</td><td>21</td><td>Android Gradle builds.</td></tr>
+    <tr><td>Android SDK</td><td>API 36</td><td>Compile and target SDK for Play builds.</td></tr>
+    <tr><td>Playwright</td><td>1.65.1 or current</td><td>Optional, for real-app screenshots and QA.</td></tr>
+  </table>
+
+  <h2>3.2 First run</h2>
+  <pre><code>cd rentamusha
+npm install
+cp .env.example .env.local</code></pre>
+  <p>Fill <code>.env.local</code>:</p>
+  <pre><code>VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_BASE=/
+VITE_GOOGLE_AUTH=false</code></pre>
+  <p>The anon key is designed to be public and is protected by RLS. Never put the service-role key in an environment variable that starts with <code>VITE_</code>.</p>
+
+  <h2>3.3 Daily commands</h2>
+  <pre><code>npm run dev          # http://localhost:5173
+npm run typecheck    # TypeScript only
+npm run build        # typecheck + production build
+npm run preview      # serve dist locally
+npm run android:sync # sync web build into Android
+npm run android:open # open Android project in Android Studio</code></pre>
+
+  <h2>3.4 Verification loop before any push</h2>
+  <ol>
+    <li>Run <code>npm run typecheck &amp;&amp; npm run build</code>.</li>
+    <li>Open <code>http://localhost:5173</code> and check Home, Search, Agents, Recommend tenant, Safety and Support.</li>
+    <li>Confirm contact details are hidden when signed out and visible when signed in.</li>
+    <li>Confirm agent lookup does not show the owner phone.</li>
+    <li>Confirm no invented listing or testimonial appears.</li>
+    <li>Commit only source and docs. Never commit keys, keystores or credential files.</li>
+  </ol>
+
+  <div class="callout warn"><b>Secret rule:</b> the Supabase service-role key, admin password, Play Console credentials and Android keystore live outside the repository under <code>~/.config/rentamusha/</code>. If a secret is ever committed, rotate it immediately.</div>
+</section>
+
+<section class="chapter">
+  <h1>Chapter 4. Supabase setup and operations</h1>
+
+  <h2>4.1 Project facts</h2>
+  <table>
+    <tr><th>Item</th><th>Value</th></tr>
+    <tr><td>Project name</td><td>rentamusha</td></tr>
+    <tr><td>Project ref</td><td>drpdcwpeuqpafodphlfy</td></tr>
+    <tr><td>URL</td><td>https://drpdcwpeuqpafodphlfy.supabase.co</td></tr>
+    <tr><td>Region</td><td>eu-central-1, Frankfurt</td></tr>
+    <tr><td>Auth site URL</td><td>https://rentamusha.co.zw/</td></tr>
+    <tr><td>Redirect allowlist</td><td>https://rentamusha.co.zw/**, https://ekdvyb.github.io/rentamusha/**, http://localhost:5173/**</td></tr>
+  </table>
+
+  <h2>4.2 Apply migrations</h2>
+  <pre><code>supabase link --project-ref YOUR_PROJECT_REF
+supabase db push</code></pre>
+  <p>Migrations in order:</p>
+  <ul>
+    <li><code>20261126090000_init.sql</code>: profiles, listings, photos, conversations, messages, saved listings, reports, donations, triggers, RLS, RPCs and storage buckets.</li>
+    <li><code>20261126100000_landlord_leads.sql</code>: call-back leads and request RPC.</li>
+    <li><code>20261127100000_harden_rls.sql</code>: tighter report, profile and public-view policies.</li>
+    <li><code>20261127120000_seller_leads.sql</code>: seller source labelling.</li>
+    <li><code>20261127130000_account_deletion.sql</code>: <code>delete_my_account()</code> for store compliance.</li>
+    <li><code>20261127140000_agent_registry.sql</code>: agent records and public lookup.</li>
+    <li><code>20261127150000_admin_control.sql</code>: admin activity log and triggers.</li>
+    <li><code>20261127160000_admin_role_tools.sql</code>: role and ban RPCs.</li>
+    <li><code>20261127170000_agent_whatsapp_fix.sql</code>: corrected registration signature.</li>
+    <li><code>20261127180000_messages_refinement.sql</code>: chat indexes, realtime payloads and agent role.</li>
+    <li><code>20261127200000_tenant_recommendations.sql</code>: private referrals with consent.</li>
+    <li><code>20261127210000_tenant_recommendation_landlord_update.sql</code>: landlord follow-up statuses.</li>
+  </ul>
+
+  <h2>4.3 Auth configuration</h2>
+  <ol>
+    <li>In Authentication, set Site URL to <code>https://rentamusha.co.zw/</code>.</li>
+    <li>Allow redirects for the custom domain, the Pages fallback and localhost as listed in 4.1.</li>
+    <li>Enable email and password. Auto-confirm is on for the pilot. Configure SMTP before a larger launch.</li>
+    <li>Keep Google disabled until an OAuth client is configured and <code>VITE_GOOGLE_AUTH=true</code> is deployed.</li>
+    <li>If Google is enabled later, add the release signing certificate or iOS bundle details to the OAuth configuration and update both store privacy declarations.</li>
+  </ol>
+
+  <h2>4.4 Bootstrap and protect the admin</h2>
+  <pre><code>SUPABASE_URL=https://YOUR-PROJECT.supabase.co \
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key \
+ADMIN_EMAIL=you@example.com \
+ADMIN_PASSWORD='a-strong-password' \
+ADMIN_NAME='Your Name' \
+npm run seed</code></pre>
+  <p>This only creates or updates the admin profile. It does not create fake listings or photos. After launch, change the admin password before public promotion and store it in the operator password manager.</p>
+
+  <h2>4.5 Storage</h2>
+  <p>The initial migration creates public buckets <code>listing-photos</code> and <code>avatars</code>. Photos are compressed to WebP in the browser before upload. Writes are restricted to the user folder.</p>
+
+  <h2>4.6 Operational checks</h2>
+  <ul>
+    <li>Check RLS is enabled on all tables after every migration.</li>
+    <li>Check that no anon policy exposes <code>profiles.phone</code>, exact listing addresses or exact coordinates.</li>
+    <li>Check that only admins can read leads, reports, tenant refs and agent mandate documents.</li>
+    <li>Check that public agent lookup returns verification status, owner link and masked owner name only.</li>
+    <li>Keep regular database backups and record the restore procedure outside the repository.</li>
+  </ul>
+</section>
+
+<section class="chapter">
+  <h1>Chapter 5. Web deployment and custom domain</h1>
+
+  <div class="callout"><b>Current hosting state:</b> the site is published and working at https://ekdvyb.github.io/rentamusha/ while DNS for rentamusha.co.zw is still being arranged. The custom domain remains the canonical URL in app copy, SEO tags, store listings and marketing. While the Pages path is live, the repository variable <code>VITE_BASE</code> is temporarily set to <code>/rentamusha/</code> so assets load under the repository path. When the custom domain serves the site, set <code>VITE_BASE</code> to <code>/</code> and redeploy.</div>
+
+  <h2>5.1 Repository variables</h2>
+  <p>In GitHub, open Settings, Secrets and variables, Actions, Variables. Add:</p>
+  <table>
+    <tr><th>Variable</th><th>Current value</th><th>Notes</th></tr>
+    <tr><td><code>VITE_SUPABASE_URL</code></td><td>https://drpdcwpeuqpafodphlfy.supabase.co</td><td>Public project URL.</td></tr>
+    <tr><td><code>VITE_SUPABASE_ANON_KEY</code></td><td>anon key</td><td>Public anon key, protected by RLS.</td></tr>
+    <tr><td><code>VITE_BASE</code></td><td><code>/rentamusha/</code> now, then <code>/</code> after DNS</td><td>Temporary Pages base now. Switch to <code>/</code> only when the custom domain resolves and serves the site.</td></tr>
+    <tr><td><code>VITE_GOOGLE_AUTH</code></td><td><code>false</code> until configured</td><td>Set to true only after Google OAuth works.</td></tr>
+  </table>
+  <p>In Settings, Pages, set Build and deployment Source to GitHub Actions. Every push to <code>main</code> runs the workflow, builds <code>dist</code> and deploys it.</p>
+
+  <h2>5.2 Deploy and verify</h2>
+  <pre><code>git add -A
+git commit -m "Release note"
+git push origin main
+gh run list --limit 3
+gh run watch RUN_ID --exit-status</code></pre>
+  <p>After the run succeeds, verify <code>dist/CNAME</code>, the canonical link in <code>dist/index.html</code> and the live site. The published live link is https://ekdvyb.github.io/rentamusha/. Check that asset URLs start with <code>/rentamusha/assets/</code> while the Pages path is in use. If they start with <code>/assets/</code>, the build used the wrong base and the app will look blank. The current Pages deployment was verified with a successful page load after the base was corrected.</p>
+
+  <h2>5.3 Configure rentamusha.co.zw</h2>
+  <div class="callout warn"><b>Important:</b> the repo file <code>public/CNAME</code> records the intended domain, but the deploy source is GitHub Actions. GitHub ignores a CNAME file in the repository for Actions deployments. You must set the custom domain in repository Settings, Pages, Custom domain.</div>
+
+  <h3>Step 1, verify the domain in GitHub</h3>
+  <ol>
+    <li>In repository Settings, Pages, choose Custom domain, enter <code>rentamusha.co.zw</code> and save.</li>
+    <li>If GitHub offers domain verification, add the TXT record it gives you at the registrar before pointing DNS. This reduces takeover risk.</li>
+  </ol>
+
+  <h3>Step 2, add apex DNS records</h3>
+  <p>At the DNS provider, remove any default or wildcard records for the apex, then add these A records:</p>
+  <table>
+    <tr><th>Type</th><th>Name</th><th>Value</th></tr>
+    <tr><td>A</td><td>@</td><td>185.199.108.153</td></tr>
+    <tr><td>A</td><td>@</td><td>185.199.109.153</td></tr>
+    <tr><td>A</td><td>@</td><td>185.199.110.153</td></tr>
+    <tr><td>A</td><td>@</td><td>185.199.111.153</td></tr>
+  </table>
+  <p>If the provider supports ALIAS or ANAME, point <code>@</code> to <code>ekdvyb.github.io</code> instead of the four A records. Optional AAAA records are:</p>
+  <pre><code>2606:50c0:8000::153
+2606:50c0:8001::153
+2606:50c0:8002::153
+2606:50c0:8003::153</code></pre>
+
+  <h3>Step 3, add the www redirect</h3>
+  <table>
+    <tr><th>Type</th><th>Name</th><th>Value</th></tr>
+    <tr><td>CNAME</td><td>www</td><td>ekdvyb.github.io</td></tr>
+  </table>
+  <p>The value must be the user site, without the repository name. With the custom domain set to the apex, GitHub redirects <code>www.rentamusha.co.zw</code> to <code>rentamusha.co.zw</code>.</p>
+
+  <h3>Step 4, enforce HTTPS</h3>
+  <p>Wait for DNS to propagate, then in Settings, Pages select Enforce HTTPS. The option can take up to 24 hours to appear. Do not continue with mixed content warnings.</p>
+
+  <h3>Step 5, verify from a terminal</h3>
+  <pre><code>dig rentamusha.co.zw +noall +answer -t A
+dig www.rentamusha.co.zw +nostats +nocomments +nocmd
+curl -sSIL https://rentamusha.co.zw/
+curl -sSIL https://www.rentamusha.co.zw/</code></pre>
+  <p>Expected: four GitHub Pages A addresses for the apex, a CNAME chain for www, HTTP 200 responses, and HTTPS on both hosts.</p>
+
+  <h3>Step 6, recheck Supabase auth</h3>
+  <p>Site URL and redirects were already configured for this domain. If you choose <code>www</code> as the canonical host instead, update both the site URL and the redirect allowlist, then update <code>index.html</code>, app copy and marketing links.</p>
+
+  <h2>5.4 Domain troubleshooting</h2>
+  <table>
+    <tr><th>Symptom</th><th>Check</th></tr>
+    <tr><td>Host does not resolve</td><td>DNS not added or still propagating. Wait and re-run dig.</td></tr>
+    <tr><td>404 from GitHub</td><td>Custom domain not saved in Pages settings, or workflow failed.</td></tr>
+    <tr><td>Cannot enable HTTPS</td><td>DNS not correct yet, or a conflicting CNAME exists at the apex.</td></tr>
+    <tr><td>Wrong site appears</td><td>Another GitHub repository is using the domain. Verify and remove the conflict.</td></tr>
+    <tr><td>Auth redirect fails</td><td>Site URL or redirect allowlist does not match the exact host and scheme.</td></tr>
+    <tr><td>Assets load from old path</td><td><code>VITE_BASE</code> must be <code>/</code> for the custom domain.</td></tr>
+  </table>
+</section>
+
+<section class="chapter">
+  <h1>Chapter 6. Android release build</h1>
+
+  <h2>6.1 Signing material</h2>
+  <table>
+    <tr><th>Item</th><th>Location</th></tr>
+    <tr><td>Upload keystore</td><td><code>~/.config/rentamusha/android/rentamusha-release.jks</code></td></tr>
+    <tr><td>Signing properties</td><td><code>~/.config/rentamusha/android/keystore.properties</code></td></tr>
+    <tr><td>Alias</td><td><code>rentamusha</code></td></tr>
+    <tr><td>File permissions</td><td><code>chmod 600</code> on both files</td></tr>
+  </table>
+  <p>The Gradle release config reads these files from the home directory. Nothing secret is committed. Back up the keystore and its passwords outside this machine before the first Play upload. Losing the upload key means a reset process with Google. Losing the app signing key would prevent app updates.</p>
+
+  <div class="callout warn"><b>Do not regenerate the keystore</b> for an existing Play app. The current upload key certificate SHA-256 is <code>f5634037c987e057916084fb17377b8c4df75120286385659e991af158639378</code>.</div>
+
+  <h2>6.2 Build commands</h2>
+  <pre><code>export JAVA_HOME="$HOME/.local/share/jdk-21"
+export ANDROID_HOME="$HOME/.local/share/rentamusha-android"
+
+npm run build:mobile
+npx capacitor-assets generate --android
+cd android
+./gradlew bundleRelease assembleRelease --no-daemon</code></pre>
+  <p><code>npm run build:mobile</code> runs <code>VITE_BASE=/ vite build</code> then <code>cap sync android</code>. The generated project targets compile SDK 36 and target SDK 36. The app id is <code>com.rentamusha.app</code>, version name 0.1.0 and version code 1.</p>
+
+  <h2>6.3 Copy and verify artifacts</h2>
+  <pre><code>cp android/app/build/outputs/bundle/release/app-release.aab \
+   release/RentaMusha-v0.1.0.aab
+cp android/app/build/outputs/apk/release/app-release.apk \
+   release/RentaMusha-v0.1.0.apk
+
+export ANDROID_HOME="$HOME/.local/share/rentamusha-android"
+APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+"$APKSIGNER" verify --verbose --print-certs release/RentaMusha-v0.1.0.apk
+sha256sum release/RentaMusha-v0.1.0.aab release/RentaMusha-v0.1.0.apk</code></pre>
+
+  <h2>6.4 Current release record</h2>
+  <table>
+    <tr><th>Artifact</th><th>Size</th><th>SHA-256</th></tr>
+    <tr><td>RentaMusha-v0.1.0.aab</td><td>4.2 MB</td><td>7972fd1307d60791d98e2c791f54b50a98601c68427de6f59f8ff30aabfd18ee</td></tr>
+    <tr><td>RentaMusha-v0.1.0.apk</td><td>4.5 MB</td><td>747a5078c8e41bc10a75875b9b6a5f9d2a1913012be2ecc0497235bebe07bc29</td></tr>
+  </table>
+  <p>apksigner verification passed with one signer using APK Signature Scheme v2 and the certificate digest above. Upload the AAB to Play. Keep the APK for direct QA and reviewer support.</p>
+
+  <h2>6.5 Versioning rule for updates</h2>
+  <ol>
+    <li>Increment <code>versionCode</code> in <code>android/app/build.gradle</code> for every upload that Googles treats as a new build.</li>
+    <li>Update <code>versionName</code> to the user-facing release name.</li>
+    <li>Paste new release notes from <code>marketing/play-store/listing-copy.md</code>.</li>
+    <li>Rebuild, re-verify signing and record new checksums.</li>
+  </ol>
+</section>
+
+<section class="chapter">
+  <h1>Chapter 7. Google Play Store submission</h1>
+
+  <h2>7.1 Before you start</h2>
+  <ul>
+    <li>Google Play developer account with verified identity and payment profile.</li>
+    <li>Signed AAB from Chapter 6.</li>
+    <li>Privacy policy live at <code>https://rentamusha.co.zw/#/legal</code>.</li>
+    <li>Support page live at <code>https://rentamusha.co.zw/#/support</code>.</li>
+    <li>Current working review link while DNS is pending: <code>https://ekdvyb.github.io/rentamusha/</code>. Keep the store listing URLs on the canonical custom domain and share the Pages link privately with reviewers until DNS is live.</li>
+    <li>Test and admin credentials held by the founder outside the repository.</li>
+    <li>Eight real app screenshots and the feature graphic, all checked for fake data and payment details.</li>
+  </ul>
+
+  <h2>7.2 Store listing copy</h2>
+  <p><b>App name:</b> RentaMusha</p>
+  <p><b>Short description:</b> Free Harare rentals. No commission, no viewing fees, private until sign-in.</p>
+
+  <h3>Full description</h3>
+  <p>RentaMusha is a free rental marketplace for Harare, Zimbabwe. Landlords list directly. Tenants sign in before they can see phone numbers or street addresses. There is no listing fee and no commission. Tenants must never pay just to view a house.</p>
+  <p>Browse Harare rentals as listings are published. Sign in to contact a landlord or a registered agent with a written owner mandate. You can also list a property you own, add the details and photos, and wait for a person to check it.</p>
+  <p>RentaMusha is owner-first. Only owners or registered agents with a written owner mandate may list. Admin verifies agents only after confirming the owner mandate. A listing that is false, or an agent mandate that cannot be shown, is removed. Legitimate agents with a proper written mandate are welcome.</p>
+  <p>Agents can register at https://rentamusha.co.zw/#/agents. They provide their owner mandate and landlord details. After an admin confirms the owner mandate, the agent gets a verification code. Tenants can look up an agent by phone number or code to see whether the agent is verified and linked to an owner. Public lookup does not reveal the owner's phone number. A verified agent means the mandate was confirmed. It is not a guarantee of a particular house.</p>
+  <p>We are targeting dubious WhatsApp viewing groups that ask for viewing fees or hide who has authority to let. If someone asks you to pay just to view a house, do not pay. Legitimate agents with a written mandate are welcome, and WhatsApp is fine for viewings that have been agreed through a checked listing.</p>
+  <p>Every listing is checked by a person before it appears in search. Phone numbers and street addresses are shown to signed-in users so people can arrange a viewing.</p>
+  <p>The app uses the same account and data as the RentaMusha website. It is not a separate marketplace.</p>
+  <p>RentaMusha is free to use. Optional support is available on the website support page. The support page opens the EcoCash menu and shares payment details privately on request. No bank account or payment number is printed on screen. Donations are voluntary and do not buy a better listing.</p>
+  <p>Website: https://rentamusha.co.zw/<br />Terms, privacy and listing rules: https://rentamusha.co.zw/#/legal<br />Agent registry and lookup: https://rentamusha.co.zw/#/agents</p>
+
+  <h3>Keywords</h3>
+  <p class="small">Harare rentals, houses to rent Harare, flats to rent Harare, rooms to rent Harare, Zimbabwe rental marketplace, direct landlord listing, no commission rentals, no listing fee, no viewing fees, agent registry, owner mandate, verified agent lookup, private contact, human reviewed listings</p>
+
+  <h3>Feature bullets</h3>
+  <ol>
+    <li>List free. No listing fee, no commission and no viewing fee for tenants.</li>
+    <li>Phone numbers and street addresses stay private until a tenant signs in.</li>
+    <li>Every listing is checked by a person. Only owners or registered agents with a written mandate may list.</li>
+    <li>Look up an agent by phone or code to see verification and owner link, without the owner's phone.</li>
+  </ol>
+
+  <h3>Release notes</h3>
+  <p>First Play release. Browse Harare rentals, sign in to contact a landlord, and list a property directly. Agents can register with an owner mandate, and tenants can look up an agent by phone or code. Listings are checked by a person, contact details stay private until sign-in, and tenants should never pay just to view a house.</p>
+
+  <h3>Promo text</h3>
+  <p>Harare rentals, direct. List free, talk to signed-in tenants, and keep your phone and address private until sign-in. No listing fee. No commission. No viewing fees. Check an agent by phone or code.</p>
+
+  <h2>7.3 Graphics and screenshots</h2>
+  <table>
+    <tr><th>Asset</th><th>Path</th><th>Use</th></tr>
+    <tr><td>App icon</td><td><code>public/icons/icon-512.png</code></td><td>512 px store icon.</td></tr>
+    <tr><td>Feature graphic</td><td><code>marketing/store/feature-graphic.png</code></td><td>1024x500.</td></tr>
+    <tr><td>Phone screenshots</td><td><code>marketing/store/screenshots/01-home.png</code> to <code>08-support.png</code></td><td>Eight real 1080x1920 captures.</td></tr>
+  </table>
+  <p>Use only real app screens. Do not use stock houses, demo listings, invented prices, testimonials, user counts, payment numbers or bank accounts.</p>
+  <table>
+    <tr><th>#</th><th>Screenshot</th><th>Caption</th></tr>
+    <tr><td>1</td><td>01-home.png</td><td>Start here: browse Harare rentals as listings are published.</td></tr>
+    <tr><td>2</td><td>02-agent-check.png</td><td>Agents register with an owner mandate and get a verification code after admin confirmation.</td></tr>
+    <tr><td>3</td><td>03-list-your-property.png</td><td>List your own property directly, with no listing fee and no commission.</td></tr>
+    <tr><td>4</td><td>04-recommend-tenant.png</td><td>Know a good tenant? Recommend them privately, with their permission.</td></tr>
+    <tr><td>5</td><td>05-search.png</td><td>Search by suburb. Only real, checked listings are published.</td></tr>
+    <tr><td>6</td><td>06-sign-in.png</td><td>Sign in before contact, so landlord details are not open to everyone.</td></tr>
+    <tr><td>7</td><td>07-safety.png</td><td>Do not pay just to view a house. Read the safety guide before you go.</td></tr>
+    <tr><td>8</td><td>08-support.png</td><td>Optional support opens EcoCash. No bank account or payment number is printed on screen.</td></tr>
+  </table>
+
+  <h2>7.4 Data safety declaration</h2>
+  <table>
+    <tr><th>Play prompt</th><th>Answer</th></tr>
+    <tr><td>Data collected</td><td>Email address, name, phone number, WhatsApp number, listing details and photos, chat messages, saved listing IDs, call-back leads and agent registry details.</td></tr>
+    <tr><td>Agent registry details</td><td>Agent name and phone, owner mandate, landlord details supplied with the mandate, verification code and verification status.</td></tr>
+    <tr><td>Shared with third parties</td><td>No. Data is not sold and is not shared with advertisers. Supabase is the service provider for storage and auth.</td></tr>
+    <tr><td>Purpose</td><td>App functionality, communication, identity and account access, and safety or moderation.</td></tr>
+    <tr><td>Who can see it</td><td>Public listing fields to all users. Phone and address to signed-in users. Chat to participants and admins where needed. Leads and mandate documents to admins. Public lookup shows verification and owner link only.</td></tr>
+    <tr><td>Encrypted in transit</td><td>Yes, HTTPS and TLS.</td></tr>
+    <tr><td>Deletion</td><td>Yes. Email the founder or use the legal page. Aim to respond within seven working days.</td></tr>
+    <tr><td>Ads and analytics SDKs</td><td>No third-party ad SDKs. Do not declare advertising or sale of data.</td></tr>
+    <tr><td>Google sign-in</td><td>Disabled by default. Update this answer before release if enabled.</td></tr>
+  </table>
+  <p>Full answers are in <code>marketing/play-store/data-safety.md</code>. Copy from that file, not from memory.</p>
+
+  <h2>7.5 App access and reviewer notes</h2>
+  <p>Use <code>marketing/play-store/app-access-and-review.md</code>. Key points:</p>
+  <ul>
+    <li>No paywall, no paid tier and no paid verification.</li>
+    <li>Core flows are available to any signed-in user.</li>
+    <li>There may be no listings at launch. That is expected.</li>
+    <li>Reviewers must not create a dummy listing or submit fake owner mandates.</li>
+    <li>Request test or admin credentials from the founder if needed. Never store passwords in the repo or Play Console notes.</li>
+    <li>Ask the reviewer to confirm public lookup never shows the owner phone.</li>
+  </ul>
+
+  <h2>7.6 Content rating, audience and declarations</h2>
+  <ul>
+    <li>Answer the content rating questionnaire as a rental marketplace with user-generated listings and human moderation.</li>
+    <li>Select the broadest honest target audience if the app is not age restricted.</li>
+    <li>Declare no ads and no in-app purchases. Optional support happens on the website and does not unlock app features.</li>
+    <li>Confirm target API compliance. This build targets API 36. Check the current Play requirement before upload.</li>
+    <li>Provide the privacy policy URL and account deletion instructions.</li>
+  </ul>
+
+  <h2>7.7 App signing and upload</h2>
+  <ol>
+    <li>Enrol in App signing by Google Play when creating the app. Google holds the app signing key and you keep the upload keystore.</li>
+    <li>Complete Store listing, Data safety, App access, Content rating and Target audience first.</li>
+    <li>Go to Test and release, Production or the chosen track, Create new release.</li>
+    <li>Upload <code>release/RentaMusha-v0.1.0.aab</code>.</li>
+    <li>Paste release notes and confirm no warnings remain.</li>
+    <li>Start with internal testing for the team, then closed testing.</li>
+  </ol>
+
+  <h2>7.8 Internal and closed testing</h2>
+  <p>Internal testing is optional but recommended and is available before app setup is complete. Closed testing follows.</p>
+  <div class="callout warn"><b>New personal accounts:</b> for personal Play Console accounts created after 13 November 2023, Google requires a closed test with at least 12 testers opted in continuously for 14 days before applying for production access. Recruit 18 to 24 people so normal attrition does not drop you below 12. Tell testers to stay opted in for the full period.</div>
+  <ol>
+    <li>Create a closed testing track and add the AAB.</li>
+    <li>Add testers by Google email or mailing list.</li>
+    <li>Give them short instructions: browse, sign up, open the listing form without publishing, check agent lookup, read Safety and report bugs.</li>
+    <li>Collect feedback in Play Console under Testing feedback and in a private group.</li>
+    <li>Fix issues and upload a new closed build if needed. Keep the tester count continuous.</li>
+    <li>After 14 continuous days with at least 12 testers, open the app Dashboard and select Apply for production.</li>
+  </ol>
+
+  <h2>7.9 Production access application</h2>
+  <p>The application asks three groups of questions:</p>
+  <ul>
+    <li><b>About your closed test:</b> how testers were recruited, whether they used all features, how usage matched expected production behaviour, and a summary of feedback.</li>
+    <li><b>About your app:</b> target audience, value proposition and estimated first-year installs.</li>
+    <li><b>About production readiness:</b> changes made from feedback and how you decided the app is ready.</li>
+  </ul>
+  <p>Answer honestly. Google review usually takes seven days or less but can take longer. If Google asks for more testing, continue the closed test.</p>
+
+  <h2>7.10 After release</h2>
+  <ul>
+    <li>Check the store page renders all links and screenshots correctly.</li>
+    <li>Install from Play and check sign-in, listing form, agents, legal and support.</li>
+    <li>Confirm agent lookup still hides the owner phone.</li>
+    <li>Watch Android vitals, crash reports and reviews daily for the first two weeks.</li>
+    <li>For every update, increment version code, update notes, rebuild, verify and repeat the release checklist.</li>
+  </ul>
+
+  <h2>7.11 Play submission checklist</h2>
+  <table>
+    <tr><th>Done</th><th>Item</th></tr>
+    <tr><td>[ ]</td><td>Signed AAB uploaded and target API checked.</td></tr>
+    <tr><td>[ ]</td><td>Store text copied from listing-copy.md.</td></tr>
+    <tr><td>[ ]</td><td>Icon, feature graphic and eight real screenshots uploaded.</td></tr>
+    <tr><td>[ ]</td><td>Data safety copied from data-safety.md, with no donation reference claim.</td></tr>
+    <tr><td>[ ]</td><td>App access notes copied from app-access-and-review.md.</td></tr>
+    <tr><td>[ ]</td><td>Privacy policy and deletion email live and tested.</td></tr>
+    <tr><td>[ ]</td><td>Internal test passed.</td></tr>
+    <tr><td>[ ]</td><td>Closed test has 12 continuous testers for 14 days, if required.</td></tr>
+    <tr><td>[ ]</td><td>Production access application submitted and approved.</td></tr>
+    <tr><td>[ ]</td><td>Release notes saved outside the repo for the next version.</td></tr>
+  </table>
+</section>
+
+<section class="chapter">
+  <h1>Chapter 8. Marketing asset pack</h1>
+
+  <h2>8.1 Asset index</h2>
+  <table>
+    <tr><th>Path</th><th>Use</th></tr>
+    <tr><td><code>marketing/store/feature-graphic.png</code></td><td>Play feature graphic, 1024x500.</td></tr>
+    <tr><td><code>marketing/store/screenshots/</code></td><td>Eight real app captures, 1080x1920.</td></tr>
+    <tr><td><code>marketing/social/captions.md</code></td><td>Nine ready-to-post captions plus a landlord WhatsApp broadcast.</td></tr>
+    <tr><td><code>marketing/social/post-01-owner-first.png</code></td><td>Owner-first feed post, 1080x1080.</td></tr>
+    <tr><td><code>marketing/social/post-02-agent-check.png</code></td><td>Agent registry feed post, 1080x1080.</td></tr>
+    <tr><td><code>marketing/social/post-03-no-viewing-fees.png</code></td><td>Tenant safety feed post, 1080x1080.</td></tr>
+    <tr><td><code>marketing/social/post-04-recommend-tenant.png</code></td><td>Private tenant referral feed post, 1080x1080.</td></tr>
+    <tr><td><code>marketing/social/square-1080.png</code></td><td>General feed post.</td></tr>
+    <tr><td><code>marketing/social/story-1080.png</code></td><td>Stories.</td></tr>
+    <tr><td><code>marketing/wallpapers/</code></td><td>Desktop wallpapers in 1920x1080, 2560x1440 and 3840x2160.</td></tr>
+    <tr><td><code>marketing/landlord-flyer/</code></td><td>A4 PDF, 1080x1920 PNG and flyer copy.</td></tr>
+    <tr><td><code>public/og-image.png</code> and <code>.svg</code></td><td>Social preview image for the canonical site.</td></tr>
+  </table>
+
+  <h2>8.2 Content rules</h2>
+  <ul>
+    <li>Use RentaMusha green, cream, gold accent, Manrope and Fraunces.</li>
+    <li>Use only real app screenshots for product claims.</li>
+    <li>Do not add houses, people, prices, testimonials, supporter names or user counts that are not real.</li>
+    <li>Do not print payment numbers or bank accounts anywhere.</li>
+    <li>Avoid em dashes in user-facing copy. Use commas, periods or hyphens.</li>
+    <li>Use plain Zimbabwean English. Avoid seamless, empower, revolution and game-changer.</li>
+    <li>Do not say all agents are bad. Target dubious, unmandated agents and viewing groups that charge before a viewing.</li>
+    <li>Verification means the owner mandate was confirmed. It is not a guarantee of a house.</li>
+  </ul>
+
+  <h2>8.3 Refresh rule</h2>
+  <p>When the app changes, recapture affected Play screenshots before the next store upload. When the canonical URL or support flow changes, regenerate social, store, flyer and OG graphics. Keep payment details out of every generated file.</p>
+</section>
+
+<section class="chapter">
+  <h1>Chapter 9. Admin moderation and site management</h1>
+
+  <h2>9.1 Access and boundaries</h2>
+  <p>The admin console is at <code>/#/admin</code>. It is visible only to accounts with the <code>admin</code> role. Use a dedicated admin account, not a personal tenant account. Change the admin password before public promotion and keep it in the operator password manager. The service-role key and admin credentials stay outside the repository.</p>
+  <p>Admin access is a trust position. Admin tools can see private contact details, owner mandate details, reports, leads and tenant referrals because moderation requires them. That does not mean those details may be reused or shared. Use them only to run the service.</p>
+  <div class="callout warn"><b>Never do these:</b> do not create fake listings, do not submit fake owner mandates, do not publish tenant recommendations, do not reveal an owner phone in public lookup, and do not write payment numbers or bank accounts into any record.</div>
+
+  <h2>9.2 Daily dashboard routine</h2>
+  <p>The Overview tab shows live counts for new leads, pending agents, tenant refs and open reports, plus a Needs attention queue and the latest admin activity.</p>
+  <ol>
+    <li>Open <code>/#/admin</code> and read the four count cards.</li>
+    <li>Clear open reports first, because they may involve scams or viewing fees.</li>
+    <li>Check pending agents and verify only after a written owner mandate is seen.</li>
+    <li>Check pending listings and approve, reject or ask for corrections.</li>
+    <li>Work new landlord leads and tenant refs.</li>
+    <li>Scan Live activity for anything you did not expect.</li>
+  </ol>
+
+  <h2>9.3 Listing moderation</h2>
+  <p>The Listings tab filters by pending, active and all. Each card shows status, verification and featured badges, title, suburb, rent, bedrooms, bathrooms, landlord display name and phone in the private admin view, and the listing age. Rejection reasons are shown on the card.</p>
+
+  <h3>Review checklist</h3>
+  <ul>
+    <li>The listing belongs to the person who submitted it, or to an agent with a written owner mandate.</li>
+    <li>Photos are real, recent and show the same property. No stock house images or demo photos.</li>
+    <li>Rent, deposit, bedrooms, bathrooms and availability are plausible and consistent.</li>
+    <li>Water, electricity, security and access notes are present and clear.</li>
+    <li>No payment number, bank account, viewing fee or paid WhatsApp group appears in text or photos.</li>
+    <li>The public view hides the exact address and phone. Only signed-in users see contact details.</li>
+    <li>The approximate pin is in the correct suburb. Outlying areas use Other rather than a fake Harare suburb.</li>
+  </ul>
+
+  <h3>Actions</h3>
+  <table>
+    <tr><th>Button</th><th>Use it when</th><th>Rule</th></tr>
+    <tr><td>Approve</td><td>The listing passes the checklist.</td><td>Status becomes active and the listing can appear in search.</td></tr>
+    <tr><td>Reject</td><td>The listing is false, duplicated, unclear or breaks the rules.</td><td>Always enter a short reason. The owner sees the reason.</td></tr>
+    <tr><td>Suspend</td><td>An active listing is reported, stale or under investigation.</td><td>It disappears from search. Investigate before restoring.</td></tr>
+    <tr><td>Verify / Unverify</td><td>Ownership or written authority has been checked, or that check no longer holds.</td><td>Verification is not a guarantee that the house is available.</td></tr>
+    <tr><td>Feature / Unfeature</td><td>A genuinely strong listing deserves more visibility.</td><td>Never sell this placement. Never feature invented data.</td></tr>
+  </table>
+  <p>If a listing is tied to an agent whose mandate fails, unverify the listing and suspend it while you review the agent record.</p>
+
+  <h2>9.4 Agent mandate gate</h2>
+  <p>The Agents tab filters pending review and all agents. It shows the agent name, agency, phone and WhatsApp, the owner name and phone, property suburb and address, mandate reference, message, status and verification code. Call and WhatsApp buttons are available for follow-up.</p>
+
+  <h3>Before you verify an agent</h3>
+  <ol>
+    <li>Ask the agent to show the written owner mandate. A phone message alone is not enough.</li>
+    <li>Confirm the owner named in the mandate matches the landlord record.</li>
+    <li>Confirm the property in the mandate matches the property being let.</li>
+    <li>Confirm the mandate gives authority to let, not just authority to enquire.</li>
+    <li>Confirm the mandate is current and signed or clearly authorised by the owner.</li>
+    <li>Confirm the agent phone matches the registration. Watch for a middleman using another person's details.</li>
+    <li>Confirm no fee was charged for verification or for a viewing.</li>
+  </ol>
+
+  <h3>Actions</h3>
+  <ul>
+    <li><b>Verify after mandate check:</b> use only when the written mandate is confirmed. The agent gets or keeps a verification code and tenants can see the owner link.</li>
+    <li><b>Reject:</b> use when the mandate is missing, inconsistent or false. Tell the agent why through your normal private channel.</li>
+    <li><b>Mark pending:</b> use to reverse a previous decision when new information arrives or more proof is needed.</li>
+  </ul>
+  <p>Public lookup must still show only verification status, owner link and masked owner name. It must never show the owner phone. Keep mandate documents in a private operator location. Do not upload them to a public storage bucket.</p>
+
+  <h2>9.5 Reports and safety escalations</h2>
+  <p>The Reports tab shows open and closed reports with reason, listing, details and age. Open reports have Resolve and Dismiss buttons.</p>
+  <ol>
+    <li>Open the report and the linked listing.</li>
+    <li>Decide whether it is a viewing fee, false ownership, fake photos, abusive contact, duplicate listing or simple disagreement.</li>
+    <li>Suspend the listing immediately if there is credible fraud, a viewing fee demand or a fake ownership claim.</li>
+    <li>Contact the reporter or landlord privately if more detail is needed.</li>
+    <li>Resolve the report after action. Dismiss only when the claim is clearly unsupported.</li>
+    <li>If repeated or deliberate, ban the account using the Landlords tab and keep a private reason.</li>
+  </ol>
+  <p>Keep public wording calm. Say tenants must never pay just to view a house. Do not say all agents are bad. Legitimate agents with a written mandate are welcome.</p>
+
+  <h2>9.6 Landlord leads</h2>
+  <p>The Leads tab contains call-back requests from prospective landlords. It shows status, source label, name, suburb, property count, email, message, phone and WhatsApp buttons. Statuses are new, contacted, converted and closed.</p>
+  <ul>
+    <li>Work new leads first and mark contacted after the first real attempt.</li>
+    <li>Mark converted only when the landlord has an account or a live checked listing.</li>
+    <li>Close stale or invalid leads with a clear internal note.</li>
+    <li>Do not share lead details with third parties.</li>
+    <li>The duplicated-request guard drops repeat submissions within ten minutes. Do not treat a missing duplicate as a system error.</li>
+  </ul>
+
+  <h2>9.7 Tenant recommendations</h2>
+  <p>The Tenant refs tab contains private neighbour recommendations from <code>/#/recommend-tenant</code>. Each card shows the reference code, tenant details, recommender details, neighbourhood, housing need, relationship, reason, consent confirmation and linked listing or landlord if supplied.</p>
+  <ul>
+    <li>Confirm the card says consent confirmed by recommender before you act.</li>
+    <li>Statuses are new, contacted, shared with landlord and closed.</li>
+    <li>Share a referral only with the relevant landlord, preferably one with a linked listing.</li>
+    <li>Never publish the recommendation as a review or add it to a public profile.</li>
+    <li>Contact buttons are for follow-up by the team. Do not pass tenant numbers to unrelated landlords.</li>
+  </ul>
+
+  <h2>9.8 Profile roles and bans</h2>
+  <p>The Landlords tab lists profiles with account type and role. Use Change role and Ban or Unban carefully.</p>
+  <table>
+    <tr><th>Action</th><th>Rule</th></tr>
+    <tr><td>Change role</td><td>Roles are tenant, landlord, agent and admin. Grant landlord or agent only with a real reason. Grant admin only to a trusted operator with a written agreement.</td></tr>
+    <tr><td>Ban</td><td>Use for fraud, fake mandates, repeated viewing fee reports, abuse or deliberate false listings. Enter a clear reason. It is kept in the private audit log.</td></tr>
+    <tr><td>Unban</td><td>Use only after the issue is resolved or an appeal succeeds.</td></tr>
+    <tr><td>Remove badge</td><td>If ownership or authority cannot be shown, remove verification from the profile and related listings.</td></tr>
+  </table>
+  <p>A simple dispute is not a ban reason. Record what happened and keep evidence outside the public site.</p>
+
+  <h2>9.9 Donations tab</h2>
+  <p>The current app does not collect a donation reference. The Donations tab is for support records added by the team and is normally empty. Keep it that way unless you have a documented reason to add a record. Never enter a phone number, bank account or payment reference in this console.</p>
+
+  <h2>9.10 Activity log and audit discipline</h2>
+  <p>Admin activity appears in Overview and records actions on listings, profiles, agents, leads, reports, recommendations and donations. Use it to confirm that a moderation step really happened.</p>
+  <ul>
+    <li>After any serious action, refresh the log and confirm the row appears.</li>
+    <li>For disputes, keep a private note with date, actor, evidence and decision outside the app.</li>
+    <li>Review admin accounts monthly and remove access that is no longer needed.</li>
+  </ul>
+
+  <h2>9.11 Weekly routine</h2>
+  <table>
+    <tr><th>Frequency</th><th>Tasks</th></tr>
+    <tr><td>Daily</td><td>Clear reports, check pending agents, review new listings, work leads, progress tenant refs, scan activity.</td></tr>
+    <tr><td>Weekly</td><td>Check agent lookup by phone and code, confirm owner phone is hidden, review featured listings, review active listings for stale data.</td></tr>
+    <tr><td>Monthly</td><td>Review admin roles and bans, confirm backups, test account deletion, check the live domain and Play listing, remove unnecessary test records.</td></tr>
+  </table>
+
+  <h2>9.12 Admin moderation checklist</h2>
+  <table>
+    <tr><th>Done</th><th>Check</th></tr>
+    <tr><td>[ ]</td><td>Dedicated admin account with a changed password.</td></tr>
+    <tr><td>[ ]</td><td>Every pending listing checked against the listing checklist.</td></tr>
+    <tr><td>[ ]</td><td>No agent verified without a written owner mandate.</td></tr>
+    <tr><td>[ ]</td><td>Public agent lookup tested and owner phone hidden.</td></tr>
+    <tr><td>[ ]</td><td>Open reports resolved or dismissed with a clear basis.</td></tr>
+    <tr><td>[ ]</td><td>Tenant refs kept private and marked with the correct status.</td></tr>
+    <tr><td>[ ]</td><td>Role and ban changes supported by a private reason.</td></tr>
+    <tr><td>[ ]</td><td>No payment number, bank account or fake data in any record.</td></tr>
+    <tr><td>[ ]</td><td>Admin activity reviewed after serious actions.</td></tr>
+  </table>
+</section>
+
+<section class="chapter">
+  <h1>Chapter 10. iOS App Store roadmap</h1>
+
+  <h2>10.1 Goal and constraints</h2>
+  <p>The goal is a Capacitor iOS wrapper around the same RentaMusha web service, using the same accounts, listings, messages, agent registry and rules. Do not build a second marketplace. iOS should be a native distribution of the current product.</p>
+  <p>The app is a web view wrapper, so most feature work stays in the shared React code. Native work is mostly project setup, icons, privacy declarations, review compliance and device testing.</p>
+
+  <h2>10.2 Phase 0, accounts and prerequisites</h2>
+  <table>
+    <tr><th>Item</th><th>Action</th></tr>
+    <tr><td>Apple Developer Program</td><td>Enrol with the legal entity or individual name that matches store metadata. Budget for the current annual fee.</td></tr>
+    <tr><td>Mac and Xcode</td><td>Use a Mac with the latest stable Xcode and iOS SDK supported by Capacitor 8.</td></tr>
+    <tr><td>Bundle id</td><td>Reserve <code>com.rentamusha.app</code> in App Store Connect if it is free. If it is taken, choose a consistent iOS bundle id and record it here.</td></tr>
+    <tr><td>App Store Connect record</td><td>Create the RentaMusha app record before generating signing certificates.</td></tr>
+    <tr><td>Support and privacy URLs</td><td>Reuse https://rentamusha.co.zw/#/support and https://rentamusha.co.zw/#/legal.</td></tr>
+  </table>
+
+  <h2>10.3 Phase 1, generate the iOS project</h2>
+  <pre><code>npm install @capacitor/ios
+npx cap add ios
+npm run build
+npx cap sync ios
+npx cap open ios</code></pre>
+  <p>Keep the web build using <code>VITE_BASE=/</code>. Capacitor serves local assets from the bundle, so hash routing remains safe.</p>
+
+  <h2>10.4 Phase 2, native configuration</h2>
+  <ul>
+    <li>Set display name to RentaMusha and bundle id to the reserved identifier.</li>
+    <li>Set marketing version to 0.1.0 and build number to 1. Increment the build number for every TestFlight or store upload.</li>
+    <li>Generate icons and splash assets with <code>npx capacitor-assets generate --ios</code> from the existing brand artwork.</li>
+    <li>Review <code>Info.plist</code>. Do not add location, camera or photo-library usage strings unless the app actually uses those native capabilities.</li>
+    <li>Check safe-area handling, status bar styling and keyboard behaviour on notched devices.</li>
+    <li>Confirm <code>SplashScreen.launchAutoHide</code> behaviour with the Capacitor splash plugin on iOS. Hide after the web app is ready.</li>
+    <li>Add any required URL schemes only if the support or auth flow needs them. Email and WhatsApp links use standard handlers.</li>
+    <li>Run the app on a physical iPhone and iPad if iPad support is declared.</li>
+  </ul>
+
+  <h2>10.5 Phase 3, privacy and compliance</h2>
+  <p>Apple requires App Privacy answers in App Store Connect for new apps and updates, and privacy manifests for the app and third-party SDKs. Complete both before submission.</p>
+  <table>
+    <tr><th>Likely data type</th><th>Why it appears</th><th>Purpose</th></tr>
+    <tr><td>Name and Email Address</td><td>Profile and sign-in.</td><td>App functionality and identity.</td></tr>
+    <tr><td>Phone Number</td><td>Landlord, tenant and agent contact details, with public lookup rules.</td><td>App functionality and communication.</td></tr>
+    <tr><td>Physical Address</td><td>Private listing address entered by the landlord or agent.</td><td>App functionality, hidden from public view.</td></tr>
+    <tr><td>Photos or Videos</td><td>Listing photos and avatars.</td><td>App functionality.</td></tr>
+    <tr><td>Emails or Text Messages</td><td>In-app chat between counterparties.</td><td>App functionality and communication.</td></tr>
+    <tr><td>Other User Content</td><td>Listing descriptions, reports, agent mandate details and tenant referrals.</td><td>App functionality and moderation.</td></tr>
+    <tr><td>User ID</td><td>Supabase account identifier.</td><td>App functionality and identity.</td></tr>
+    <tr><td>Customer Support</td><td>Messages sent to the founder through support channels.</td><td>App functionality and support.</td></tr>
+  </table>
+  <ul>
+    <li>Select no tracking. There are no ads, no ad identifiers and no data brokers.</li>
+    <li>Select no advertising or marketing purpose.</li>
+    <li>Declare data as linked to the user where it is tied to an account.</li>
+    <li>Do not declare device location permission. The current app does not request device location. Landlords type an approximate pin and a private address. Confirm final wording with the reviewer or counsel.</li>
+    <li>Add a privacy manifest and check Xcode privacy report warnings for third-party SDKs such as Capacitor plugins and Supabase dependencies.</li>
+    <li>Confirm the in-app account deletion path and the legal-page deletion email still work.</li>
+  </ul>
+
+  <h2>10.6 Phase 4, QA and TestFlight</h2>
+  <ol>
+    <li>Archive a release build in Xcode and upload to App Store Connect.</li>
+    <li>Add internal testers first, then external testers through TestFlight.</li>
+    <li>Test sign-in, browsing, agent lookup, tenant referral, messaging, listing form, safety, legal and support.</li>
+    <li>Test on small and large screens, dark mode, low network and interrupted network.</li>
+    <li>Confirm no test listing, fake mandate or sensitive payment detail remains.</li>
+    <li>Collect feedback and fix issues before submission.</li>
+  </ol>
+
+  <h2>10.7 Phase 5, App Store submission</h2>
+  <ul>
+    <li>Fill the app record with the Play copy as a starting point, adjusted for Apple tone.</li>
+    <li>Upload the required iPhone screenshots from the real app. Add iPad screenshots only if iPad support is declared.</li>
+    <li>Add the privacy policy URL and support URL.</li>
+    <li>Complete App Privacy answers from 10.5.</li>
+    <li>Complete content rating and export compliance questions. State encryption honestly. The app uses standard HTTPS.</li>
+    <li>In App Review notes, repeat the reviewer guidance from Play: no paywall, no fake listings, no fake owner mandates, public lookup hides owner phone, and test credentials are available on request.</li>
+    <li>Submit for review and monitor Resolution Center.</li>
+  </ul>
+
+  <h2>10.8 Phase 6, launch and aftercare</h2>
+  <ul>
+    <li>Start with automatic release or manual release based on confidence.</li>
+    <li>Watch crashes, reviews and privacy questions for the first two weeks.</li>
+    <li>Keep feature parity notes so iOS does not drift from web and Android.</li>
+    <li>For every update, increment build number, refresh screenshots if UI changed, and update privacy answers if data practices changed.</li>
+  </ul>
+
+  <h2>10.9 Indicative timeline</h2>
+  <table>
+    <tr><th>Phase</th><th>Estimate</th><th>Exit condition</th></tr>
+    <tr><td>Accounts and prerequisites</td><td>2 to 5 working days</td><td>Developer enrollment active, bundle id reserved, App record created.</td></tr>
+    <tr><td>Capacitor project and native config</td><td>3 to 5 working days</td><td>App launches on simulator and physical device.</td></tr>
+    <tr><td>Privacy, assets and compliance</td><td>3 to 5 working days</td><td>Privacy answers and manifest match the app, screenshots ready.</td></tr>
+    <tr><td>QA and TestFlight</td><td>5 to 10 working days</td><td>No blocking issues from internal and external testers.</td></tr>
+    <tr><td>Review buffer</td><td>1 to 3 weeks</td><td>App approved or issues resolved.</td></tr>
+  </table>
+  <div class="callout"><b>Recommendation:</b> finish Play closed testing and collect real user feedback first. Use that feedback to stabilise shared web features before starting the iOS submission. The Capacitor work is small, but review delays are not under your control.</div>
+</section>
+
+<section class="chapter">
+  <h1>Chapter 11. Operations runbook and launch checklist</h1>
+
+  <h2>11.1 Before public promotion</h2>
+  <table>
+    <tr><th>Done</th><th>Check</th></tr>
+    <tr><td>[ ]</td><td>Change the admin password and store it in the password manager.</td></tr>
+    <tr><td>[ ]</td><td>Back up the Android upload keystore and signing properties outside the repo.</td></tr>
+    <tr><td>[ ]</td><td>Confirm no secret, keystore, service-role key or credential file is tracked by Git.</td></tr>
+    <tr><td>[ ]</td><td>Confirm https://ekdvyb.github.io/rentamusha/ loads with assets. When DNS is ready, confirm HTTPS on the custom domain and switch <code>VITE_BASE</code> to <code>/</code>.</td></tr>
+    <tr><td>[ ]</td><td>Confirm Supabase site URL and redirects use the custom domain.</td></tr>
+    <tr><td>[ ]</td><td>Confirm legal, safety, agents, support and recommend-tenant routes work on the live domain.</td></tr>
+    <tr><td>[ ]</td><td>Confirm no payment number or bank account appears in app, bundle, docs or marketing assets.</td></tr>
+    <tr><td>[ ]</td><td>Confirm Play store listing and data safety match the shipped build.</td></tr>
+  </table>
+
+  <h2>11.2 Routine release sequence</h2>
+  <ol>
+    <li>Develop and test locally.</li>
+    <li>Run typecheck and build.</li>
+    <li>Commit and push to <code>main</code>.</li>
+    <li>Watch the Pages deploy and verify the live site.</li>
+    <li>Rebuild Android with the same keystore and increment version code.</li>
+    <li>Upload to the appropriate Play track.</li>
+    <li>Monitor feedback and crashes.</li>
+  </ol>
+
+  <h2>11.3 Rollback</h2>
+  <ul>
+    <li><b>Web:</b> revert the commit and push, or redeploy the last good Pages deployment from GitHub.</li>
+    <li><b>Android:</b> halt the rollout in Play Console. Do not delete the release. Fix forward with a new version code.</li>
+    <li><b>Database:</b> restore from the Supabase backup. Record the reason in the admin activity log or an internal note.</li>
+    <li><b>Domain:</b> if a DNS change breaks the site, restore the previous records first, then check Pages settings.</li>
+  </ul>
+
+  <h2>11.4 One-command reference</h2>
+  <pre><code># Local
+npm install
+npm run dev
+npm run typecheck
+npm run build
+npm run preview
+
+# Supabase
+supabase link --project-ref YOUR_PROJECT_REF
+supabase db push
+
+# Web deploy
+git add -A
+git commit -m "Release note"
+git push origin main
+gh run watch RUN_ID --exit-status
+
+# Android
+export JAVA_HOME="$HOME/.local/share/jdk-21"
+export ANDROID_HOME="$HOME/.local/share/rentamusha-android"
+npm run build:mobile
+npx capacitor-assets generate --android
+cd android &amp;&amp; ./gradlew bundleRelease assembleRelease --no-daemon
+
+# Domain checks
+dig rentamusha.co.zw +noall +answer -t A
+curl -sSIL https://rentamusha.co.zw/</code></pre>
+
+  <h2>11.5 Final launch statement</h2>
+  <p>RentaMusha is ready to launch as a free Harare pilot when the custom domain resolves, the admin password is changed, the signed AAB passes internal testing and the Play listing is complete. Keep the product honest, keep contact details private, and never add payment numbers or fake data to public surfaces.</p>
+</section>
+
+<section class="chapter">
+  <h1>Appendix. Paths, URLs and release record</h1>
+
+  <h2>A.1 Important paths</h2>
+  <table>
+    <tr><th>Item</th><th>Path or value</th></tr>
+    <tr><td>Canonical site</td><td>https://rentamusha.co.zw/</td></tr>
+    <tr><td>Current live link</td><td>https://ekdvyb.github.io/rentamusha/</td></tr>
+    <tr><td>GitHub repository</td><td>https://github.com/ekdvyb/rentamusha</td></tr>
+    <tr><td>Pages fallback</td><td>https://ekdvyb.github.io/rentamusha/</td></tr>
+    <tr><td>Pages workflow</td><td><code>.github/workflows/deploy.yml</code></td></tr>
+    <tr><td>Repo CNAME</td><td><code>public/CNAME</code>, value <code>rentamusha.co.zw</code></td></tr>
+    <tr><td>Supabase URL</td><td>https://drpdcwpeuqpafodphlfy.supabase.co</td></tr>
+    <tr><td>Privacy and terms</td><td>https://rentamusha.co.zw/#/legal</td></tr>
+    <tr><td>Agent registry</td><td>https://rentamusha.co.zw/#/agents</td></tr>
+    <tr><td>Recommend tenant</td><td>https://rentamusha.co.zw/#/recommend-tenant</td></tr>
+    <tr><td>Support</td><td>https://rentamusha.co.zw/#/support</td></tr>
+    <tr><td>Play listing copy</td><td><code>marketing/play-store/listing-copy.md</code></td></tr>
+    <tr><td>Play data safety</td><td><code>marketing/play-store/data-safety.md</code></td></tr>
+    <tr><td>Play reviewer notes</td><td><code>marketing/play-store/app-access-and-review.md</code></td></tr>
+    <tr><td>Play release checklist</td><td><code>marketing/release-checklist.md</code></td></tr>
+    <tr><td>Signed AAB</td><td><code>release/RentaMusha-v0.1.0.aab</code></td></tr>
+    <tr><td>Signed APK</td><td><code>release/RentaMusha-v0.1.0.apk</code></td></tr>
+    <tr><td>Android keystore</td><td><code>~/.config/rentamusha/android/rentamusha-release.jks</code></td></tr>
+    <tr><td>Admin credentials</td><td><code>~/.config/rentamusha/admin-credentials</code></td></tr>
+  </table>
+
+  <h2>A.2 Official references</h2>
+  <ul>
+    <li>GitHub Pages custom domain: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site</li>
+    <li>Google Play testing requirements: https://support.google.com/googleplay/android-developer/answer/14151465</li>
+    <li>Google Play target API requirements: https://support.google.com/googleplay/android-developer/answer/11926878</li>
+    <li>Apple App Privacy details: https://developer.apple.com/app-store/app-privacy-details/</li>
+    <li>Apple App Review Guidelines: https://developer.apple.com/app-store/review/guidelines/</li>
+    <li>Capacitor documentation: https://capacitorjs.com/docs</li>
+  </ul>
+
+  <h2>A.3 Release record</h2>
+  <table>
+    <tr><th>Field</th><th>Value</th></tr>
+    <tr><td>Document version</td><td>1.0</td></tr>
+    <tr><td>Source commit</td><td>83f588c</td></tr>
+    <tr><td>App version</td><td>0.1.0</td></tr>
+    <tr><td>Android version code</td><td>1</td></tr>
+    <tr><td>AAB checksum</td><td>7972fd1307d60791d98e2c791f54b50a98601c68427de6f59f8ff30aabfd18ee</td></tr>
+    <tr><td>APK checksum</td><td>747a5078c8e41bc10a75875b9b6a5f9d2a1913012be2ecc0497235bebe07bc29</td></tr>
+    <tr><td>Upload certificate SHA-256</td><td>f5634037c987e057916084fb17377b8c4df75120286385659e991af158639378</td></tr>
+    <tr><td>Pages deploy</td><td>Succeeded after commit 83f588c and again after setting <code>VITE_BASE</code> to <code>/rentamusha/</code>. Live link verified with a successful page load.</td></tr>
+    <tr><td>Custom domain</td><td>Canonical URL is set in app, docs and marketing. DNS configuration still required at the registrar. Until then use https://ekdvyb.github.io/rentamusha/.</td></tr>
+  </table>
+
+  <p class="footer-note">End of guide.</p>
+</section>
+
+</body>
+</html>

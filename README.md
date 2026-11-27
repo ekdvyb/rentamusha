@@ -188,6 +188,8 @@ No manual bucket setup is required.
 
 The workflow is in `.github/workflows/deploy.yml`.
 
+**Current state:** the site is live at https://ekdvyb.github.io/rentamusha/ while DNS for `rentamusha.co.zw` is still being arranged. The canonical URL in app copy, SEO tags, store listings and marketing remains `https://rentamusha.co.zw/`. Keep `VITE_BASE` at `/rentamusha/` until the custom domain serves the site, then set it to `/` and redeploy.
+
 ### 1. Add repository variables
 
 In **GitHub → Settings → Secrets and variables → Actions → Variables**, add:
@@ -199,7 +201,7 @@ In **GitHub → Settings → Secrets and variables → Actions → Variables**, 
 | `VITE_BASE` | `/rentamusha/` |
 | `VITE_GOOGLE_AUTH` | `true` only after Google is configured (optional) |
 
-`VITE_BASE` must match the repository name. For a custom domain, set it to `/`.
+`VITE_BASE` currently matches the repository name so assets load at the Pages path. When the custom domain is live, set it to `/`. If asset URLs start with `/assets/` while using the Pages path, the app will look blank. They must start with `/rentamusha/assets/`.
 
 ### 2. Enable Pages
 
