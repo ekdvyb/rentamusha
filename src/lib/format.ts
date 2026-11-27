@@ -61,6 +61,12 @@ export function truncate(value: string, length = 120) {
   return `${value.slice(0, length).trimEnd()}…`
 }
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export function isUuid(value: string | null | undefined): value is string {
+  return Boolean(value && UUID_PATTERN.test(value))
+}
+
 export function safeError(error: unknown) {
   if (error instanceof Error) return error.message
   if (typeof error === 'string') return error

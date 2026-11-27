@@ -1,4 +1,5 @@
 import { publicStorageUrl, supabase } from './supabase'
+import { isUuid } from './format'
 import type {
   Conversation,
   Donation,
@@ -85,6 +86,9 @@ export async function fetchListingDetail(
   id: string,
   authenticated: boolean
 ): Promise<ListingDetailResult | null> {
+  // A malformed id should look like a missing listing, not a database error.
+  if (!isUuid(id)) return null
+
   if (authenticated) {
     const { data, error } = await supabase.from('listings').select('*').eq('id', id).maybeSingle()
     if (error) throw error
@@ -125,6 +129,7 @@ export async function fetchListingDetail(
 }
 
 export async function recordListingView(id: string) {
+  if (!isUuid(id)) return
   await supabase.rpc('increment_listing_views', { p_listing_id: id })
 }
 
@@ -199,6 +204,7 @@ export async function fetchConversations(userId: string) {
 }
 
 export async function fetchConversation(id: string) {
+  if (!isUuid(id)) return null
   const { data, error } = await supabase
     .from('conversations')
     .select(
@@ -248,6 +254,7 @@ export async function fetchMyListings(userId: string) {
 }
 
 export async function fetchListingForEdit(id: string) {
+  if (!isUuid(id)) return null
   const { data, error } = await supabase
     .from('listings')
     .select('*, listing_photos(id, storage_path, url, sort_order)')
@@ -307,6 +314,7 @@ export async function setListingStatus(
 }
 
 export async function fetchProfile(id: string) {
+  if (!isUuid(id)) return null
   const { data, error } = await supabase.from('profiles').select('*').eq('id', id).maybeSingle()
   if (error) throw error
   return data as Profile | null
