@@ -32,7 +32,7 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
 
   if (!configured) return <ConfigNotice />
   if (loading || profileLoading) return <PageLoader label="Checking your access…" />
-  if (profile?.role !== 'admin') return <Navigate to="/" replace />
+  if (profile?.role !== 'admin' && !profile?.is_super_admin) return <Navigate to="/" replace />
   return <>{children}</>
 }
 

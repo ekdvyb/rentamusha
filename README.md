@@ -134,6 +134,7 @@ Migrations live in `supabase/migrations/`:
 - `20261127180000_messages_refinement.sql` — chat indexes, realtime payloads and the agent role.
 - `20261127200000_tenant_recommendations.sql` — private neighbour referrals with consent and admin review.
 - `20261127210000_tenant_recommendation_landlord_update.sql` — landlord follow-up status updates.
+- `20261127220000_super_admin.sql` — one-time founder super admin: protected account created on first sign-up, admin helpers that refuse to demote or ban it.
 
 ### 3. Configure Auth
 
@@ -158,20 +159,43 @@ Google sign-in is optional. To enable it:
 
 Until step 5 the Google button stays hidden, so nobody is sent to a “provider not enabled” error page. Email/password sign-in works without it.
 
-### 4. Bootstrap the admin account
+### 4. Create the super admin account
 
-The admin account is created with the service-role key from your machine. It is **not** part of the public site.
+After pushing the migrations, go to `/#/login` on the deployed site and enter
+`elviskwaramba@gmail.com`. Because this is the first time that email is used,
+the login screen switches to **Create the super admin account**. It creates the
+account with the starter password `[REDACTED]` and sends you straight to
+`/#/admin`.
+
+At the top of the admin console, use **Change super admin password** to replace
+it with your own password (at least 8 characters, with a letter and a number).
+Do this immediately — the starter password is written in the source and is not
+secret once the app is deployed. It stops working as soon as you change it.
+
+If email confirmation is enabled, confirm the link first, then sign in with
+`[REDACTED]` and change it in `/#/admin`. After setup, that email uses the
+normal password login. The database trigger in `20261127220000_super_admin.sql`
+gives that one address full admin rights and marks it `is_super_admin`; other
+accounts cannot promote themselves by passing a role in sign-up metadata. Other
+admins cannot demote or ban the super admin, and the admin console shows the
+account as protected.
+
+If you need to create or repair the account from your own machine instead, the
+bootstrap script is still available (it needs the service-role key, which is
+never shipped in the app):
 
 ```bash
 SUPABASE_URL=https://YOUR-PROJECT.supabase.co \
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key \
-ADMIN_EMAIL=you@example.com \
-ADMIN_PASSWORD='a-strong-password' \
-ADMIN_NAME='Your Name' \
+ADMIN_EMAIL=elviskwaramba@gmail.com \
+ADMIN_PASSWORD='[REDACTED]' \
+ADMIN_NAME='Elvis Kwaramba' \
 npm run seed
 ```
 
-This script only creates/updates the admin profile. It does **not** create fake listings or upload stock photos — real landlords create their own listings through the site.
+Neither path creates fake listings or uploads stock photos — real landlords
+create their own listings through the site. Store the password in a password
+manager; there is no password reset flow in the app itself.
 
 ### 5. Storage buckets
 
@@ -282,7 +306,7 @@ short reason. It requires explicit consent before any details are stored.
 
 | Table | Purpose |
 | --- | --- |
-| `profiles` | User profile, role (`tenant` / `landlord` / `agent` / `admin`), contact details, verification |
+| `profiles` | User profile, role (`tenant` / `landlord` / `agent` / `admin`), `is_super_admin` flag, contact details, verification |
 | `listings` | Property details, private address and exact coordinates |
 | `listing_photos` | Ordered photos, storage path or external URL |
 | `conversations` | One thread per tenant + listing |
@@ -314,6 +338,8 @@ Key RPCs:
 - `recommend_tenant(...)`
 - `set_user_role(...)`
 - `set_user_ban(...)`
+- `is_super_admin()`
+- `super_admin_account_exists(...)`
 
 ---
 
@@ -327,7 +353,8 @@ tenant referrals, landlords, reports and donations.
   public anon key. The service role key is never put in the repo or the mobile bundle.
 - **Access:** Admin rights come from the `role = 'admin'` value on the user's profile. Row Level
   Security checks that role on every admin read and write. The `set_user_role(...)` RPC lets an
-  admin promote or demote another account, and refuses self-changes.
+  admin promote or demote another account, and refuses self-changes. The founder account also has
+  `is_super_admin = true`: it cannot be demoted, banned, or have that flag removed by another admin.
 - **Numbers:** Counts come from the live tables: pending listings, new landlord leads, pending
   agent mandates, new tenant referrals, open reports and landlords. Press **Refresh numbers** to pull the latest values.
 - **Notifications:** The console surfaces a "Needs attention" panel with links to each queue. An

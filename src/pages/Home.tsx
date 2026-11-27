@@ -13,7 +13,6 @@ import {
   MessageCircle,
   Search,
   ShieldCheck,
-  Smartphone,
   Users
 } from 'lucide-react'
 import { fetchFeatured, fetchStats } from '../lib/api'
@@ -275,18 +274,6 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="relative border-t border-white/10">
-          <div className="container-x flex flex-wrap items-center gap-x-6 gap-y-2 py-4 text-[11px] font-bold uppercase tracking-wider text-white/45">
-            <span className="flex items-center gap-1.5">
-              <MapPin size={13} className="text-gold-300" /> Built for Harare
-            </span>
-            <span className="hidden h-3 w-px bg-white/15 sm:block" />
-            <span>Avondale · Borrowdale · Mount Pleasant · Greendale · Waterfalls</span>
-            <span className="ml-auto hidden items-center gap-1.5 sm:flex">
-              <Smartphone size={13} className="text-gold-300" /> Works on any phone
-            </span>
-          </div>
-        </div>
       </section>
 
       <section className="container-x py-12 lg:py-16">

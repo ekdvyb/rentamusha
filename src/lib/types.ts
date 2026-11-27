@@ -33,6 +33,7 @@ export interface Profile {
   bio: string | null
   verified: boolean
   is_banned: boolean
+  is_super_admin?: boolean
   created_at: string
   updated_at: string
 }

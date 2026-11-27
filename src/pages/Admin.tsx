@@ -9,6 +9,7 @@ import {
   Flag,
   HandHeart,
   Home as HomeIcon,
+  KeyRound,
   Loader2,
   MessageCircle,
   PhoneCall,
@@ -40,7 +41,14 @@ import {
   setUserRole,
   updateListing
 } from '../lib/api'
+import {
+  adminPasswordError,
+  changeAdminPassword,
+  isStarterPasswordActive,
+  STARTER_SUPER_ADMIN_PASSWORD
+} from '../lib/adminSetup'
 import { formatDate, money, safeError, timeAgo } from '../lib/format'
+import { useAuth } from '../lib/auth'
 import { useToast } from '../lib/toast'
 import type {
   AdminActivity,
@@ -79,11 +87,17 @@ type Tab =
 
 export function AdminPage() {
   const toast = useToast()
+  const { profile } = useAuth()
   const [tab, setTab] = useState<Tab>('overview')
   const [listingFilter, setListingFilter] = useState<'pending' | 'active' | 'all'>('pending')
   const [agentFilter, setAgentFilter] = useState<'pending' | 'all'>('pending')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState<string | null>(null)
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmNewPassword, setConfirmNewPassword] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [changingPassword, setChangingPassword] = useState(false)
+  const [starterPasswordActive, setStarterPasswordActive] = useState(isStarterPasswordActive())
   const [listings, setListings] = useState<AdminListing[]>([])
   const [leads, setLeads] = useState<LandlordLead[]>([])
   const [agents, setAgents] = useState<AgentRecord[]>([])
@@ -175,6 +189,32 @@ export function AdminPage() {
     }
   }
 
+  async function savePassword(event: React.FormEvent) {
+    event.preventDefault()
+    setPasswordError('')
+    const problem = adminPasswordError(newPassword)
+    if (problem) {
+      setPasswordError(problem)
+      return
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError('The two passwords do not match.')
+      return
+    }
+    setChangingPassword(true)
+    try {
+      await changeAdminPassword(newPassword)
+      setStarterPasswordActive(false)
+      setNewPassword('')
+      setConfirmNewPassword('')
+      toast('Password changed. Use it next time you log in.')
+    } catch (error) {
+      toast(safeError(error), 'error')
+    } finally {
+      setChangingPassword(false)
+    }
+  }
+
   function rejectListing(listing: AdminListing) {
     const reason = window.prompt('Reason for rejection (shown to the landlord):')
     if (reason === null) return
@@ -253,9 +293,79 @@ export function AdminPage() {
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-green-800 ring-1 ring-black/5">
-          <ShieldCheck size={14} /> Admin access
+          <ShieldCheck size={14} /> {profile?.is_super_admin ? 'Super admin access' : 'Admin access'}
         </span>
       </div>
+
+      {profile?.is_super_admin && (
+        <section
+          className={`mt-5 rounded-2xl p-4 sm:p-5 ${
+            starterPasswordActive
+              ? 'bg-gold-50 ring-2 ring-gold-400'
+              : 'bg-white ring-1 ring-black/5'
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-900 text-gold-300">
+              <KeyRound size={18} />
+            </span>
+            <div>
+              <h2 className="text-sm font-extrabold text-green-950">
+                {starterPasswordActive ? 'Change your starter password now' : 'Change super admin password'}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                {starterPasswordActive ? (
+                  <>
+                    This account was created with the temporary password{' '}
+                    <strong>{STARTER_SUPER_ADMIN_PASSWORD}</strong>. Replace it before you continue.
+                    Use at least 8 characters with a letter and a number.
+                  </>
+                ) : (
+                  'Choose a strong password. You will need it the next time you log in at /#/login.'
+                )}
+              </p>
+            </div>
+          </div>
+          <form onSubmit={savePassword} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-extrabold uppercase tracking-wide text-green-900">
+                New password
+              </span>
+              <input
+                className="w-full rounded-xl border border-green-900/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                type="password"
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                placeholder="At least 8 characters"
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-extrabold uppercase tracking-wide text-green-900">
+                Confirm password
+              </span>
+              <input
+                className="w-full rounded-xl border border-green-900/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                type="password"
+                value={confirmNewPassword}
+                onChange={(event) => setConfirmNewPassword(event.target.value)}
+                placeholder="Repeat the new password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+            </label>
+            <button className="btn-primary" disabled={changingPassword}>
+              {changingPassword ? 'Saving…' : 'Change super admin password'}
+            </button>
+          </form>
+          {passwordError && (
+            <p className="mt-2 text-xs font-bold text-red-700">{passwordError}</p>
+          )}
+        </section>
+      )}
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <CountCard label="Pending listings" value={counts.pending} icon={<HomeIcon size={16} />} />
@@ -895,6 +1005,11 @@ export function AdminPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-extrabold text-green-950">{landlord.full_name}</p>
                     <VerifiedBadge verified={landlord.verified} small />
+                    {landlord.is_super_admin && (
+                      <span className="rounded-full bg-green-900 px-2 py-0.5 text-[10px] font-extrabold text-gold-300">
+                        Super admin
+                      </span>
+                    )}
                     <span className="rounded-full bg-sand px-2 py-0.5 text-[10px] font-extrabold capitalize text-green-900">
                       {landlord.account_type || 'owner'} · {landlord.role}
                     </span>
@@ -928,28 +1043,34 @@ export function AdminPage() {
                     )}
                     {landlord.verified ? 'Remove badge' : 'Verify landlord'}
                   </button>
-                  <button
-                    type="button"
-                    className="btn-outline btn-sm"
-                    disabled={busy === landlord.id}
-                    onClick={() => changeRole(landlord)}
-                  >
-                    Change role
-                  </button>
-                  <button
-                    type="button"
-                    className={
-                      flags.find((item) => item.user_id === landlord.id)?.banned
-                        ? 'btn-primary btn-sm'
-                        : 'btn-outline btn-sm text-red-700'
-                    }
-                    disabled={busy === landlord.id}
-                    onClick={() => toggleBan(landlord)}
-                  >
-                    {flags.find((item) => item.user_id === landlord.id)?.banned
-                      ? 'Unban'
-                      : 'Ban'}
-                  </button>
+                  {landlord.is_super_admin ? (
+                    <span className="self-center text-[11px] font-bold text-muted">Protected account</span>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="btn-outline btn-sm"
+                        disabled={busy === landlord.id}
+                        onClick={() => changeRole(landlord)}
+                      >
+                        Change role
+                      </button>
+                      <button
+                        type="button"
+                        className={
+                          flags.find((item) => item.user_id === landlord.id)?.banned
+                            ? 'btn-primary btn-sm'
+                            : 'btn-outline btn-sm text-red-700'
+                        }
+                        disabled={busy === landlord.id}
+                        onClick={() => toggleBan(landlord)}
+                      >
+                        {flags.find((item) => item.user_id === landlord.id)?.banned
+                          ? 'Unban'
+                          : 'Ban'}
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             ))

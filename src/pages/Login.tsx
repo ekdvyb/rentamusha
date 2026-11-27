@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertTriangle, ArrowRight, BadgeCheck, Loader2, Lock, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, ArrowRight, BadgeCheck, KeyRound, Loader2, Lock, ShieldCheck } from 'lucide-react'
 import { isSupabaseConfigured, googleAuthEnabled, siteUrl, supabase } from '../lib/supabase'
+import {
+  createSuperAdminAccount,
+  isSuperAdminEmail,
+  STARTER_SUPER_ADMIN_PASSWORD,
+  superAdminAccountExists,
+  SUPER_ADMIN_EMAIL
+} from '../lib/adminSetup'
 import { rememberReturnTo } from '../lib/auth'
 import { safeError } from '../lib/format'
 import { Logo } from '../components/Logo'
@@ -16,6 +23,7 @@ export function LoginPage() {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [setup, setSetup] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -32,6 +40,30 @@ export function LoginPage() {
     setBusy(true)
 
     try {
+      if (setup) {
+        const signedIn = await createSuperAdminAccount()
+        if (signedIn) {
+          navigate('/admin', { replace: true })
+        } else {
+          setSetup(false)
+          setMode('signin')
+          setMessage(
+            `Admin account created. Confirm your email, sign in with ${STARTER_SUPER_ADMIN_PASSWORD}, ` +
+              'then change it in /#/admin → Change super admin password.'
+          )
+        }
+        return
+      }
+
+      if (isSuperAdminEmail(email)) {
+        const exists = await superAdminAccountExists(email)
+        if (!exists) {
+          setSetup(true)
+          setPassword('')
+          return
+        }
+      }
+
       if (mode === 'signin') {
         const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
         if (signInError) throw signInError
@@ -142,47 +174,75 @@ export function LoginPage() {
         </div>
 
         <div className="p-6 sm:p-9">
-          <div className="flex items-center gap-2">
+          {setup ? (
             <button
               type="button"
               onClick={() => {
-                setMode('signin')
+                setSetup(false)
                 setError('')
+                setPassword('')
               }}
-              className={`rounded-full px-4 py-2 text-sm font-extrabold transition ${
-                mode === 'signin' ? 'bg-green-600 text-white' : 'bg-sand text-green-900'
-              }`}
+              className="rounded-full bg-sand px-4 py-2 text-sm font-extrabold text-green-900"
             >
-              Log in
+              ← Back to log in
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('signup')
-                setError('')
-              }}
-              className={`rounded-full px-4 py-2 text-sm font-extrabold transition ${
-                mode === 'signup' ? 'bg-green-600 text-white' : 'bg-sand text-green-900'
-              }`}
-            >
-              Create account
-            </button>
-          </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin')
+                  setError('')
+                }}
+                className={`rounded-full px-4 py-2 text-sm font-extrabold transition ${
+                  mode === 'signin' ? 'bg-green-600 text-white' : 'bg-sand text-green-900'
+                }`}
+              >
+                Log in
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signup')
+                  setError('')
+                }}
+                className={`rounded-full px-4 py-2 text-sm font-extrabold transition ${
+                  mode === 'signup' ? 'bg-green-600 text-white' : 'bg-sand text-green-900'
+                }`}
+              >
+                Create account
+              </button>
+            </div>
+          )}
 
           <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-green-950">
-            {mode === 'signin'
-              ? 'Welcome back'
-              : role === 'landlord'
-                ? 'Create a landlord account'
-                : 'Create an account'}
+            {setup
+              ? 'Create the super admin account'
+              : mode === 'signin'
+                ? 'Welcome back'
+                : role === 'landlord'
+                  ? 'Create a landlord account'
+                  : 'Create an account'}
           </h2>
           <p className="mt-1 text-sm text-muted">
-            {mode === 'signin'
-              ? 'Sign in to contact landlords, save houses and see your messages.'
-              : role === 'landlord'
-                ? 'List your house free. No commission when it is rented.'
-                : 'Free for tenants and landlords. No card needed.'}
+            {setup
+              ? `First time using ${SUPER_ADMIN_EMAIL}. This creates your protected admin account.`
+              : mode === 'signin'
+                ? 'Sign in to contact landlords, save houses and see your messages.'
+                : role === 'landlord'
+                  ? 'List your house free. No commission when it is rented.'
+                  : 'Free for tenants and landlords. No card needed.'}
           </p>
+          {setup && (
+            <div className="mt-4 flex gap-2 rounded-xl bg-green-50 px-3 py-2.5 text-xs font-semibold text-green-900">
+              <KeyRound size={16} className="mt-0.5 shrink-0" />
+              <span>
+                Your starter password is <strong>{STARTER_SUPER_ADMIN_PASSWORD}</strong>. You land at
+                <strong> /#/admin</strong>, where you can replace it immediately. Change it before
+                you do anything else.
+              </span>
+            </div>
+          )}
 
           <form onSubmit={submit} className="mt-6 space-y-4">
             {mode === 'signup' && (
@@ -206,26 +266,29 @@ export function LoginPage() {
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@example.com"
                 autoComplete="email"
+                readOnly={setup}
                 required
               />
             </Field>
 
-            <Field
-              label="Password"
-              required
-              hint={mode === 'signup' ? 'At least 6 characters.' : undefined}
-            >
-              <input
-                className={inputClass}
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="••••••••"
-                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+            {!setup && (
+              <Field
+                label="Password"
                 required
-                minLength={6}
-              />
-            </Field>
+                hint={mode === 'signup' ? 'At least 6 characters.' : undefined}
+              >
+                <input
+                  className={inputClass}
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="••••••••"
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  required
+                  minLength={6}
+                />
+              </Field>
+            )}
 
             {mode === 'signup' && (
               <div>
@@ -271,6 +334,8 @@ export function LoginPage() {
                 <>
                   <Loader2 size={16} className="animate-spin" /> Please wait…
                 </>
+              ) : setup ? (
+                'Create super admin account'
               ) : mode === 'signin' ? (
                 'Log in'
               ) : (
@@ -279,7 +344,7 @@ export function LoginPage() {
             </button>
           </form>
 
-          {googleAuthEnabled && (
+          {googleAuthEnabled && !setup && (
             <>
               <div className="my-5 flex items-center gap-3">
                 <span className="h-px flex-1 bg-black/10" />
