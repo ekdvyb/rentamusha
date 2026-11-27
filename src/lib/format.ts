@@ -6,17 +6,33 @@ export function cn(...inputs: ClassValue[]) {
 
 export function money(value: number | string | null | undefined) {
   const n = typeof value === 'string' ? Number(value) : value
-  if (n == null || Number.isNaN(n)) return '—'
+  if (n == null || Number.isNaN(n)) return 'Price on request'
   return `$${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}`
 }
 
 export function formatDate(value: string | null | undefined) {
-  if (!value) return '—'
+  if (!value) return 'Not set'
   return new Date(value).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
     year: 'numeric'
   })
+}
+
+export function formatTime(value: string | null | undefined) {
+  if (!value) return ''
+  return new Date(value).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+}
+
+export function dayLabel(value: string | null | undefined) {
+  if (!value) return ''
+  const date = new Date(value)
+  const today = new Date()
+  const yesterday = new Date(today)
+  yesterday.setDate(today.getDate() - 1)
+  if (date.toDateString() === today.toDateString()) return 'Today'
+  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday'
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export function timeAgo(value: string | null | undefined) {

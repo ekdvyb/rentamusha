@@ -437,17 +437,25 @@ export function NewListingPage() {
                   ))}
                 </select>
               </Field>
-              <Field label="Suburb" required>
-                <select
+              <Field
+                label="Suburb or area"
+                required
+                hint="Choose from the list or type another location."
+              >
+                <input
                   className={inputClass}
+                  list="harare-suburbs"
                   value={form.suburb}
                   onChange={(event) => setSuburb(event.target.value)}
-                >
-                  <option value="">Choose a suburb…</option>
+                  placeholder="Start typing your suburb"
+                  maxLength={120}
+                  required
+                />
+                <datalist id="harare-suburbs">
                   {HARARE_SUBURBS.map((suburb) => (
-                    <option key={suburb}>{suburb}</option>
+                    <option key={suburb} value={suburb} />
                   ))}
-                </select>
+                </datalist>
               </Field>
             </div>
 

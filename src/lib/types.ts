@@ -1,7 +1,26 @@
-export type Role = 'tenant' | 'landlord' | 'admin'
+export type Role = 'tenant' | 'landlord' | 'agent' | 'admin'
 export type AccountType = 'owner' | 'agent'
 export type ListingStatus = 'draft' | 'pending' | 'active' | 'rented' | 'suspended' | 'rejected'
 export type ReportStatus = 'open' | 'resolved' | 'dismissed'
+
+export interface AdminActivity {
+  id: string
+  table_name: string
+  record_id: string | null
+  action: 'INSERT' | 'UPDATE' | 'DELETE'
+  summary: string | null
+  actor_id: string | null
+  created_at: string
+}
+
+export interface UserFlag {
+  user_id: string
+  banned: boolean
+  reason: string | null
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
 
 export interface Profile {
   id: string
@@ -84,11 +103,13 @@ export interface Conversation {
     id: string
     title: string
     suburb: string
+    rent_usd?: number
     landlord_id?: string
     listing_photos?: ListingPhoto[]
   } | null
-  tenant?: Pick<Profile, 'id' | 'full_name' | 'avatar_url'> | null
-  landlord?: Pick<Profile, 'id' | 'full_name' | 'avatar_url'> | null
+  tenant?: Pick<Profile, 'id' | 'full_name' | 'avatar_url' | 'verified' | 'account_type'> | null
+  landlord?: Pick<Profile, 'id' | 'full_name' | 'avatar_url' | 'verified' | 'account_type'> | null
+  last_message?: Message | null
 }
 
 export interface Message {
@@ -123,7 +144,66 @@ export interface Donation {
   created_at: string
 }
 
+export type AgentStatus = 'pending' | 'verified' | 'rejected'
+
+export interface AgentRecord {
+  id: string
+  user_id: string | null
+  full_name: string
+  phone: string
+  whatsapp: string | null
+  agency_name: string | null
+  suburb: string | null
+  landlord_name: string
+  landlord_phone: string | null
+  property_suburb: string | null
+  property_address: string | null
+  mandate_reference: string | null
+  message: string | null
+  verification_code: string
+  status: AgentStatus
+  created_at: string
+  reviewed_at: string | null
+  reviewed_by: string | null
+}
+
+export interface AgentLookupResult {
+  full_name: string
+  agency_name: string | null
+  suburb: string | null
+  status: AgentStatus
+  verification_code: string
+  linked_landlord: string | null
+  verified_at: string | null
+}
+
 export type LandlordLeadStatus = 'new' | 'contacted' | 'converted' | 'closed'
+
+export type TenantRecommendationStatus = 'new' | 'contacted' | 'shared' | 'closed'
+
+export interface TenantRecommendation {
+  id: string
+  reference_code: string
+  recommender_name: string
+  recommender_phone: string
+  recommender_email: string | null
+  neighbourhood: string
+  tenant_name: string
+  tenant_phone: string
+  tenant_email: string | null
+  budget_usd: number | null
+  bedrooms: number | null
+  move_in: string | null
+  relationship: string | null
+  reason: string
+  listing_id: string | null
+  landlord_id: string | null
+  landlord_name: string | null
+  status: TenantRecommendationStatus
+  consent: boolean
+  created_at: string
+  reviewed_at: string | null
+}
 
 export interface LandlordLead {
   id: string

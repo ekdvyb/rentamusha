@@ -19,18 +19,21 @@ The site is a static **Vite + React + Tailwind** app deployed to **GitHub Pages*
 - Direct in-app chat with tenants, plus WhatsApp and phone links for signed-in users.
 - **Call-back request pipeline** for landlords who are not ready to self-serve. Leads are stored in Supabase and managed from the admin console.
 - A separate **Sell your home** page registers interest in the upcoming for-sale section, with the same private-contact rules.
+- Legitimate agents can register at `/#/agents` with the owner's name and written mandate reference.
 - In-app **account deletion** from the Profile page, plus a deletion path on the legal page for people who cannot sign in.
 
 ### For tenants
-- Public browsing and search by suburb, budget, bedrooms, property type, furnished and verified.
+- Public browsing and search by suburb, budget, bedrooms, property type, furnished and verified. The picker covers Harare plus Epworth, Ruwa, Norton and Chitungwiza.
 - Listing detail pages with photos, honest condition notes and an approximate location.
+- Public **agent lookup** by phone number or verification code. It shows mandate status and a masked owner link, never the owner's phone.
+- Clear rule against viewing fees and paid WhatsApp viewing groups.
 - Saved homes, in-app chat and report-a-listing flow.
 - Contact details revealed only after sign-in.
 
 ### For admins
 - Approve, reject, suspend, verify and feature listings.
-- Verify landlords, and confirm a written owner mandate before verifying a registered agent.
-- Review reports, donations, call-back leads and seller registrations.
+- Verify landlords and agents. Agent verification requires a checked written owner mandate.
+- Review the agent registry, reports, donations, call-back leads and seller registrations.
 - Work the lead pipeline: new → contacted → converted / closed.
 
 ### Security
@@ -124,6 +127,13 @@ Migrations live in `supabase/migrations/`:
 - `20261127100000_harden_rls.sql` — tighter policies on reports, profiles and public views.
 - `20261127120000_seller_leads.sql` — adds the `p_source` argument so seller registrations appear separately in the admin console.
 - `20261127130000_account_deletion.sql` — `delete_my_account()` RPC for Play Store account deletion compliance.
+- `20261127140000_agent_registry.sql` — agent records, owner mandate fields, public lookup RPC and admin-only review policies.
+- `20261127150000_admin_control.sql` — admin activity log and triggers.
+- `20261127160000_admin_role_tools.sql` — `set_user_role(...)` and `set_user_ban(...)` RPCs.
+- `20261127170000_agent_whatsapp_fix.sql` — corrected agent registration signature.
+- `20261127180000_messages_refinement.sql` — chat indexes, realtime payloads and the agent role.
+- `20261127200000_tenant_recommendations.sql` — private neighbour referrals with consent and admin review.
+- `20261127210000_tenant_recommendation_landlord_update.sql` — landlord follow-up status updates.
 
 ### 3. Configure Auth
 
@@ -249,11 +259,27 @@ This gives the team a real acquisition pipeline before a landlord is ready to cr
 
 ---
 
+## Neighbour tenant recommendations
+
+Open `/#/recommend-tenant` when a neighbour knows someone who is looking for a home. The form
+captures the recommender, the tenant, the suburb, basic needs, an optional RentaMusha listing and a
+short reason. It requires explicit consent before any details are stored.
+
+- Anyone can submit a recommendation without an account.
+- The RPC normalises phone numbers and returns the existing reference for repeat submissions within 10 minutes.
+- Each recommendation gets an 8-character reference code for follow-up.
+- A recommendation is never a public review. Only the relevant landlord and admins can read it.
+- When a listing is selected, that landlord can see the referral in the dashboard and move it to contacted or closed.
+- Admins review all referrals in the Tenant refs tab and can mark them contacted, shared or closed.
+- Statuses: `new`, `contacted`, `shared`, `closed`.
+
+---
+
 ## Data model at a glance
 
 | Table | Purpose |
 | --- | --- |
-| `profiles` | User profile, role (`tenant` / `landlord` / `admin`), contact details, verification |
+| `profiles` | User profile, role (`tenant` / `landlord` / `agent` / `admin`), contact details, verification |
 | `listings` | Property details, private address and exact coordinates |
 | `listing_photos` | Ordered photos, storage path or external URL |
 | `conversations` | One thread per tenant + listing |
@@ -262,6 +288,10 @@ This gives the team a real acquisition pipeline before a landlord is ready to cr
 | `reports` | Abuse/fraud reports with status |
 | `donations` | Optional supporter records |
 | `landlord_leads` | Call-back requests from prospective landlords |
+| `agents` | Agent registration, owner mandate details and verification code |
+| `tenant_recommendations` | Private neighbour referrals for tenants, with consent and status |
+| `admin_activity` | Read-only audit trail of changes to listings, profiles, agents, leads, reports, recommendations and donations |
+| `user_flags` | Private admin ban flags and reasons |
 
 Public views:
 
@@ -276,6 +306,40 @@ Key RPCs:
 - `renew_listing(listing_id)`
 - `request_landlord_callback(...)`
 - `delete_my_account()`
+- `register_agent(...)`
+- `lookup_agent(...)`
+- `recommend_tenant(...)`
+- `set_user_role(...)`
+- `set_user_ban(...)`
+
+---
+
+## Admin control and moderation
+
+Sign in with the admin account, then open `/#/admin`. The admin console starts on an Overview
+page with live counts and a "Needs attention" queue. It has tabs for listings, leads, agents,
+tenant referrals, landlords, reports and donations.
+
+- **Backend:** Supabase holds auth, the database and photo storage. The website only ships the
+  public anon key. The service role key is never put in the repo or the mobile bundle.
+- **Access:** Admin rights come from the `role = 'admin'` value on the user's profile. Row Level
+  Security checks that role on every admin read and write. The `set_user_role(...)` RPC lets an
+  admin promote or demote another account, and refuses self-changes.
+- **Numbers:** Counts come from the live tables: pending listings, new landlord leads, pending
+  agent mandates, new tenant referrals, open reports and landlords. Press **Refresh numbers** to pull the latest values.
+- **Notifications:** The console surfaces a "Needs attention" panel with links to each queue. An
+  audit trail records inserts, updates and deletes on listings, profiles, agents, leads, reports
+  and donations, so you can see what changed and when.
+- **Moderation:** Admins approve listings, verify landlord badges, check written owner mandates
+  before verifying an agent, review tenant referrals, resolve reports, work leads and manage
+  donations. The Landlords tab also has role and ban controls. Ban flags are private and only
+  visible to admins.
+- **Hosting:** This build works on GitHub Pages or any static HTTPS host. When you move to a
+  custom domain, add the new URL to the Supabase redirect allowlist and update `VITE_SITE_URL`
+  before building.
+
+Before launch, change the admin password stored outside the repo, back up the release keystore,
+and confirm the Supabase redirect URLs.
 
 ---
 
@@ -341,7 +405,7 @@ The Play Store listing copy, screenshots, data-safety answers and release checkl
 - [ ] Review the Terms, Privacy and landlord rules with a Zimbabwean lawyer.
 - [ ] Add a real custom domain and update `VITE_BASE`, canonical URL and Supabase redirect URLs.
 - [ ] Seed the first real listings with landlord consent. No stock photos.
-- [ ] Set up a moderation rota for reports, leads and owner mandates.
+- [ ] Set up a moderation rota for reports, leads and written owner mandates. Do not verify an agent without seeing the mandate.
 - [ ] Upload the AAB, screenshots, icon and feature graphic in Play Console.
 - [ ] Complete the Play data-safety form and declare the privacy policy URL at `/#/legal`.
 - [ ] Add analytics (privacy-friendly) and error monitoring.

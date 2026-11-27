@@ -85,7 +85,7 @@ const faqs = [
   {
     question: 'Can an agent list on behalf of an owner?',
     answer:
-      'Only with a written mandate. Choose “Registered agent” on your profile and be ready to show the owner’s mandate. We remove listings from people who cannot prove they manage the property. Owners can list themselves for free and keep the commission.'
+      'Only with a written mandate. Choose “Registered agent” on your profile, register at /#/agents and be ready to show the owner’s mandate. Tenants can check your code before they call. We remove listings from people who cannot prove they manage the property. Owners can list themselves for free and keep the commission.'
   },
   {
     question: 'Who sees my exact address?',
@@ -248,6 +248,9 @@ export function ListPropertyPage() {
               )
             )}
           </div>
+          <Link to="/agents" className="btn-gold btn-sm mt-6">
+            See the agent registry <ArrowRight size={14} />
+          </Link>
         </div>
       </section>
 

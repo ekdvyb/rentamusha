@@ -276,14 +276,25 @@ function FilterFields({
   params: URLSearchParams
   update: (name: string, value: string | null) => void
 }) {
+  const currentSuburb = params.get('suburb') ?? ''
+  const isListedSuburb = !currentSuburb || (HARARE_SUBURBS as readonly string[]).includes(currentSuburb)
+  const [otherSuburb, setOtherSuburb] = useState(isListedSuburb ? '' : currentSuburb)
+
   return (
     <div className="mt-4 space-y-4">
       <label className="block">
         <span className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-muted">Suburb</span>
         <select
           className={inputClass}
-          value={params.get('suburb') ?? ''}
-          onChange={(event) => update('suburb', event.target.value || null)}
+          value={isListedSuburb ? currentSuburb : 'Other'}
+          onChange={(event) => {
+            if (event.target.value === 'Other') {
+              update('suburb', otherSuburb || null)
+            } else {
+              setOtherSuburb('')
+              update('suburb', event.target.value || null)
+            }
+          }}
         >
           <option value="">All Harare suburbs</option>
           {HARARE_SUBURBS.map((suburb) => (
@@ -291,8 +302,26 @@ function FilterFields({
               {suburb}
             </option>
           ))}
+          <option value="Other">Other location, type below</option>
         </select>
       </label>
+      {!isListedSuburb && (
+        <label className="block">
+          <span className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-muted">
+            Other location
+          </span>
+          <input
+            className={inputClass}
+            value={otherSuburb}
+            onChange={(event) => {
+              setOtherSuburb(event.target.value)
+              update('suburb', event.target.value || null)
+            }}
+            placeholder="e.g. a suburb not on the list"
+            maxLength={120}
+          />
+        </label>
+      )}
 
       <div className="grid grid-cols-2 gap-2">
         <label className="block">

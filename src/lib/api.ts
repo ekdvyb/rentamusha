@@ -1,6 +1,10 @@
 import { publicStorageUrl, supabase } from './supabase'
 import { isUuid } from './format'
 import type {
+  AdminActivity,
+  AgentLookupResult,
+  AgentRecord,
+  AgentStatus,
   Conversation,
   Donation,
   LandlordLead,
@@ -12,7 +16,10 @@ import type {
   Message,
   Profile,
   Report,
-  ReportStatus
+  ReportStatus,
+  TenantRecommendation,
+  TenantRecommendationStatus,
+  UserFlag
 } from './types'
 
 export function photoUrl(photo: ListingPhoto | null | undefined) {
@@ -173,33 +180,51 @@ export async function startConversation(listingId: string) {
   return data as string
 }
 
+const PROFILE_PREVIEW_FIELDS = 'id, full_name, avatar_url, verified, account_type'
+const LISTING_PREVIEW_FIELDS =
+  'id, title, suburb, rent_usd, listing_photos(storage_path, url, sort_order)'
+
 export async function fetchConversations(userId: string) {
   const { data, error } = await supabase
     .from('conversations')
     .select(
       `*,
-      listing:listings(title, suburb, listing_photos(storage_path, url, sort_order)),
-      tenant:profiles!conversations_tenant_id_fkey(id, full_name, avatar_url),
-      landlord:profiles!conversations_landlord_id_fkey(id, full_name, avatar_url)`
+      listing:listings(${LISTING_PREVIEW_FIELDS}),
+      tenant:profiles!conversations_tenant_id_fkey(${PROFILE_PREVIEW_FIELDS}),
+      landlord:profiles!conversations_landlord_id_fkey(${PROFILE_PREVIEW_FIELDS})`
     )
     .or(`tenant_id.eq.${userId},landlord_id.eq.${userId}`)
     .order('last_message_at', { ascending: false })
   if (error) throw error
-  const conversations = (data ?? []) as Conversation[]
-  if (!conversations.length) return { conversations, unread: {} as Record<string, number> }
 
-  const ids = conversations.map((conversation) => conversation.id)
-  const { data: unreadRows } = await supabase
+  const rows = (data ?? []) as Conversation[]
+  if (!rows.length) return { conversations: rows, unread: {} as Record<string, number> }
+
+  const ids = rows.map((conversation) => conversation.id)
+  const { data: messageRows, error: messageError } = await supabase
     .from('messages')
-    .select('conversation_id')
+    .select('id, conversation_id, sender_id, body, created_at, read_at')
     .in('conversation_id', ids)
-    .neq('sender_id', userId)
-    .is('read_at', null)
+    .order('created_at', { ascending: false })
+    .limit(1000)
+  if (messageError) throw messageError
 
+  const messages = (messageRows ?? []) as Message[]
+  const lastMessages: Record<string, Message> = {}
   const unread: Record<string, number> = {}
-  for (const row of unreadRows ?? []) {
-    unread[row.conversation_id] = (unread[row.conversation_id] ?? 0) + 1
+
+  for (const message of messages) {
+    if (!lastMessages[message.conversation_id]) lastMessages[message.conversation_id] = message
+    if (message.sender_id !== userId && !message.read_at) {
+      unread[message.conversation_id] = (unread[message.conversation_id] ?? 0) + 1
+    }
   }
+
+  const conversations = rows.map((conversation) => ({
+    ...conversation,
+    last_message: lastMessages[conversation.id] ?? null
+  }))
+
   return { conversations, unread }
 }
 
@@ -209,9 +234,9 @@ export async function fetchConversation(id: string) {
     .from('conversations')
     .select(
       `*,
-      listing:listings(id, title, suburb, landlord_id, listing_photos(storage_path, url, sort_order)),
-      tenant:profiles!conversations_tenant_id_fkey(id, full_name, avatar_url),
-      landlord:profiles!conversations_landlord_id_fkey(id, full_name, avatar_url)`
+      listing:listings(${LISTING_PREVIEW_FIELDS}, landlord_id),
+      tenant:profiles!conversations_tenant_id_fkey(${PROFILE_PREVIEW_FIELDS}),
+      landlord:profiles!conversations_landlord_id_fkey(${PROFILE_PREVIEW_FIELDS})`
     )
     .eq('id', id)
     .maybeSingle()
@@ -230,9 +255,12 @@ export async function fetchMessages(conversationId: string) {
 }
 
 export async function sendMessage(conversationId: string, senderId: string, body: string) {
+  const clean = body.trim()
+  if (!clean) throw new Error('Write a message first.')
+  if (clean.length > 4000) throw new Error('Messages must be 4,000 characters or fewer.')
   const { data, error } = await supabase
     .from('messages')
-    .insert({ conversation_id: conversationId, sender_id: senderId, body: body.trim() })
+    .insert({ conversation_id: conversationId, sender_id: senderId, body: clean })
     .select('*')
     .single()
   if (error) throw error
@@ -387,6 +415,67 @@ export async function deleteMyAccount() {
 }
 
 // ---------------------------------------------------------------------------
+// Agent registry
+// ---------------------------------------------------------------------------
+export interface AgentRegistrationInput {
+  fullName: string
+  phone: string
+  whatsapp?: string
+  agencyName?: string
+  suburb?: string
+  landlordName: string
+  landlordPhone?: string
+  propertySuburb?: string
+  propertyAddress?: string
+  mandateReference?: string
+  message?: string
+}
+
+export async function registerAgent(input: AgentRegistrationInput) {
+  const { data, error } = await supabase.rpc('register_agent', {
+    p_full_name: input.fullName.trim(),
+    p_phone: input.phone.trim(),
+    p_whatsapp: input.whatsapp?.trim() || null,
+    p_agency_name: input.agencyName?.trim() || null,
+    p_suburb: input.suburb?.trim() || null,
+    p_landlord_name: input.landlordName.trim(),
+    p_landlord_phone: input.landlordPhone?.trim() || null,
+    p_property_suburb: input.propertySuburb?.trim() || null,
+    p_property_address: input.propertyAddress?.trim() || null,
+    p_mandate_reference: input.mandateReference?.trim() || null,
+    p_message: input.message?.trim() || null
+  })
+  if (error) throw error
+  return data as string
+}
+
+export async function lookupAgent(identifier: string) {
+  const { data, error } = await supabase.rpc('lookup_agent', {
+    p_identifier: identifier.trim()
+  })
+  if (error) throw error
+  return (data ?? []) as AgentLookupResult[]
+}
+
+export async function fetchAgents() {
+  const { data, error } = await supabase
+    .from('agents')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(200)
+  if (error) throw error
+  return (data ?? []) as AgentRecord[]
+}
+
+export async function setAgentStatus(id: string, status: AgentStatus) {
+  const { error } = await supabase
+    .from('agents')
+    .update({ status, reviewed_at: new Date().toISOString() })
+    .eq('id', id)
+  if (error) throw error
+}
+
+// ---------------------------------------------------------------------------
 // Admin
 // ---------------------------------------------------------------------------
 export async function fetchAdminListings() {
@@ -448,17 +537,25 @@ export async function setDonationStatus(id: string, status: 'pending' | 'confirm
 }
 
 export async function fetchAdminCounts() {
-  const [pending, openReports, landlords, newLeads] = await Promise.all([
-    supabase.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-    supabase.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
-    supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'landlord'),
-    supabase.from('landlord_leads').select('id', { count: 'exact', head: true }).eq('status', 'new')
-  ])
+  const [pending, openReports, landlords, newLeads, pendingAgents, newRecommendations] =
+    await Promise.all([
+      supabase.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      supabase.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'landlord'),
+      supabase.from('landlord_leads').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+      supabase.from('agents').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      supabase
+        .from('tenant_recommendations')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'new')
+    ])
   return {
     pending: pending.count ?? 0,
     openReports: openReports.count ?? 0,
     landlords: landlords.count ?? 0,
-    newLeads: newLeads.count ?? 0
+    newLeads: newLeads.count ?? 0,
+    pendingAgents: pendingAgents.count ?? 0,
+    newRecommendations: newRecommendations.count ?? 0
   }
 }
 
@@ -474,5 +571,113 @@ export async function fetchLandlordLeads() {
 
 export async function setLandlordLeadStatus(id: string, status: LandlordLeadStatus) {
   const { error } = await supabase.from('landlord_leads').update({ status }).eq('id', id)
+  if (error) throw error
+}
+
+// ---------------------------------------------------------------------------
+// Neighbour tenant recommendations
+// ---------------------------------------------------------------------------
+export interface TenantRecommendationInput {
+  recommenderName: string
+  recommenderPhone: string
+  recommenderEmail?: string
+  neighbourhood: string
+  tenantName: string
+  tenantPhone: string
+  tenantEmail?: string
+  budgetUsd?: number | null
+  bedrooms?: number | null
+  moveIn?: string
+  relationship?: string
+  reason: string
+  listingId?: string | null
+  landlordName?: string
+  consent: boolean
+}
+
+export async function submitTenantRecommendation(input: TenantRecommendationInput) {
+  const { data, error } = await supabase.rpc('recommend_tenant', {
+    p_recommender_name: input.recommenderName.trim(),
+    p_recommender_phone: input.recommenderPhone.trim(),
+    p_reason: input.reason.trim(),
+    p_tenant_name: input.tenantName.trim(),
+    p_tenant_phone: input.tenantPhone.trim(),
+    p_recommender_email: input.recommenderEmail?.trim() || null,
+    p_neighbourhood: input.neighbourhood.trim(),
+    p_tenant_email: input.tenantEmail?.trim() || null,
+    p_budget_usd: input.budgetUsd ?? null,
+    p_bedrooms: input.bedrooms ?? null,
+    p_move_in: input.moveIn?.trim() || null,
+    p_relationship: input.relationship?.trim() || null,
+    p_listing_id: input.listingId || null,
+    p_landlord_name: input.landlordName?.trim() || null,
+    p_consent: input.consent
+  })
+  if (error) throw error
+  return data as string
+}
+
+export async function fetchTenantRecommendations() {
+  const { data, error } = await supabase
+    .from('tenant_recommendations')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(200)
+  if (error) throw error
+  return (data ?? []) as TenantRecommendation[]
+}
+
+export async function fetchLandlordRecommendations() {
+  const { data, error } = await supabase
+    .from('tenant_recommendations')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(50)
+  if (error) throw error
+  return (data ?? []) as TenantRecommendation[]
+}
+
+export async function setTenantRecommendationStatus(
+  id: string,
+  status: TenantRecommendationStatus
+) {
+  const { error } = await supabase
+    .from('tenant_recommendations')
+    .update({ status, reviewed_at: new Date().toISOString() })
+    .eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchAdminActivity(limit = 50) {
+  const { data, error } = await supabase
+    .from('admin_activity')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return (data ?? []) as AdminActivity[]
+}
+
+export async function fetchUserFlags() {
+  const { data, error } = await supabase
+    .from('user_flags')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(200)
+  if (error) throw error
+  return (data ?? []) as UserFlag[]
+}
+
+export async function setUserRole(userId: string, role: 'tenant' | 'landlord' | 'agent' | 'admin') {
+  const { error } = await supabase.rpc('set_user_role', { target_user: userId, new_role: role })
+  if (error) throw error
+}
+
+export async function setUserBan(userId: string, banned: boolean, reason = '') {
+  const { error } = await supabase.rpc('set_user_ban', {
+    target_user: userId,
+    ban: banned,
+    reason: reason || null
+  })
   if (error) throw error
 }

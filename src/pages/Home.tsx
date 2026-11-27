@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
+  AlertTriangle,
   ArrowRight,
   BadgeCheck,
   Check,
@@ -21,6 +22,7 @@ import { googleAuthEnabled } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import type { ListingPublic } from '../lib/types'
 import { LandlordLeadForm } from '../components/LandlordLeadForm'
+import { AgentLookupForm } from '../components/AgentLookupForm'
 import { ListingCard } from '../components/ListingCard'
 import { inputClass } from '../components/ui'
 
@@ -70,6 +72,7 @@ const checks = [
   'The photos show the actual property',
   'The rent and deposit are realistic',
   'The landlord owns the house or has a written mandate',
+  'An agent is registered and linked to that owner',
   'No one asks for money before a viewing'
 ]
 
@@ -89,7 +92,12 @@ const faqs = [
   {
     question: 'What about agents?',
     answer:
-      'You do not need one. List the house yourself and keep the commission. A registered agent may list for the owner, but only with a written mandate. We ask to see it, and we remove listings from people who cannot prove they manage the property.'
+      'You do not need one. List the house yourself and keep the commission. A registered agent may list for the owner, but only with a written mandate. Agents register at /#/agents, and tenants can check the code before they call. We remove listings from people who cannot prove they manage the property.'
+  },
+  {
+    question: 'Should I pay to view a house?',
+    answer:
+      'No. Do not pay a viewing fee, a group fee or a deposit before you have stood inside the house. Check the agent first, meet at the property in daylight and get a written receipt for any payment.'
   },
   {
     question: 'Who can see my phone number?',
@@ -110,6 +118,11 @@ const faqs = [
     question: 'Can I list more than one house?',
     answer:
       'Yes. Add as many properties as you manage from one dashboard. Each listing has its own photos, price and availability.'
+  },
+  {
+    question: 'Can I recommend a tenant?',
+    answer:
+      'Yes. If you know someone looking for a home, use /#/recommend-tenant. With their permission, you can send their details privately to the landlord and our team. It is not a public review.'
   }
 ]
 
@@ -121,6 +134,7 @@ export function HomePage() {
   const [beds, setBeds] = useState('')
   const [featured, setFeatured] = useState<ListingPublic[]>([])
   const [stats, setStats] = useState({ homes: 0, landlords: 0 })
+  const [heroPanel, setHeroPanel] = useState<'agent' | 'callback'>('agent')
 
   useEffect(() => {
     fetchFeatured(3).then(setFeatured).catch(() => undefined)
@@ -148,41 +162,54 @@ export function HomePage() {
     <div>
       <section className="relative overflow-hidden bg-green-950 text-white">
         <div className="hero-grid pointer-events-none absolute inset-0 opacity-70" />
+        <div className="pointer-events-none absolute -right-32 -top-40 h-[30rem] w-[30rem] rounded-full bg-gold-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-48 left-1/4 h-96 w-96 rounded-full bg-green-400/10 blur-3xl" />
 
-        <div className="container-x relative grid gap-10 py-12 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-14 lg:py-20">
+        <div className="container-x relative grid gap-10 py-12 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-12 lg:py-20">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-gold-300">
-              Harare landlord pilot
-            </p>
-            <h1 className="mt-4 max-w-2xl font-display text-4xl font-semibold leading-[1.03] text-white sm:text-5xl lg:text-[3.7rem]">
-              Your house. Your tenant.
+            <div className="inline-flex items-center gap-2 rounded-full border border-gold-300/25 bg-white/5 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-gold-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold-300" />
+              Harare rentals, direct
+            </div>
+
+            <h1 className="mt-5 max-w-2xl font-display text-[2.65rem] font-semibold leading-[1.02] text-white sm:text-5xl lg:text-[4rem]">
+              See the house.
               <br />
-              No agent in between.
+              Know who shows it.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
-              List your Harare property free. We check every listing, keep your phone number private,
-              and send enquiries straight to you. No commission when it is rented.
+              List or find a home without viewing fees, secret markups or dubious WhatsApp groups.
+              Every agent is registered, tied to an owner and checked before they get a badge.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
               <Link to={primaryTarget} className="btn-gold">
                 {primaryLabel} <ArrowRight size={15} />
               </Link>
-              <button
-                type="button"
-                onClick={() => scrollTo('callback')}
+              <Link
+                to="/agents"
                 className="btn border border-white/20 text-white hover:bg-white/10"
               >
-                <MessageCircle size={16} /> Ask us to call you
+                <ShieldCheck size={16} /> Check an agent
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setHeroPanel('callback')
+                  scrollTo('callback')
+                }}
+                className="btn border border-white/20 text-white hover:bg-white/10"
+              >
+                <MessageCircle size={16} /> Get help listing
               </button>
             </div>
 
-            <div className="mt-7 grid gap-2.5 text-xs font-bold text-white/65 sm:grid-cols-3">
+            <div className="mt-7 grid gap-2.5 text-xs font-bold text-white/70 sm:grid-cols-3">
               <span className="flex items-center gap-1.5">
-                <Check size={14} className="text-gold-300" /> Free during the pilot
+                <Check size={14} className="text-gold-300" /> No viewing fees
               </span>
               <span className="flex items-center gap-1.5">
-                <Check size={14} className="text-gold-300" /> No commission
+                <Check size={14} className="text-gold-300" /> Owner mandate checked
               </span>
               <span className="flex items-center gap-1.5">
                 <Check size={14} className="text-gold-300" /> Your number stays private
@@ -193,21 +220,58 @@ export function HomePage() {
               <ShieldCheck size={16} className="mt-0.5 shrink-0 text-gold-300" />
               <span>
                 <strong className="font-extrabold text-white">Owner first.</strong> Only the owner or
-                a registered agent with a written mandate may list a house. We check the mandate.
-                Dubious middlemen and hidden fees have no place here.
+                a registered agent with a written mandate may list a house. Dubious middlemen and
+                hidden fees have no place here.
               </span>
             </div>
 
             <p className="mt-6 text-xs font-semibold text-white/45">
-              Already using an agent? You can still list here and handle your own enquiries.{' '}
+              Selling instead?{' '}
               <Link to="/sell-your-home" className="text-gold-200 underline underline-offset-2">
-                Selling instead?
+                Register your house for sale
               </Link>
             </p>
           </div>
 
-          <div className="lg:pl-4">
-            <LandlordLeadForm />
+          <div id="callback" className="relative scroll-mt-24">
+            <div className="absolute -inset-3 rounded-[34px] border border-white/10" />
+            <div className="relative rounded-[26px] border border-white/10 bg-white/5 p-2.5 shadow-2xl backdrop-blur">
+              <div className="flex gap-1 rounded-full bg-green-950/60 p-1">
+                <button
+                  type="button"
+                  onClick={() => setHeroPanel('agent')}
+                  className={`flex-1 rounded-full px-3 py-2 text-xs font-extrabold transition ${
+                    heroPanel === 'agent' ? 'bg-gold-400 text-green-950' : 'text-white/65 hover:text-white'
+                  }`}
+                >
+                  Check an agent
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHeroPanel('callback')}
+                  className={`flex-1 rounded-full px-3 py-2 text-xs font-extrabold transition ${
+                    heroPanel === 'callback'
+                      ? 'bg-gold-400 text-green-950'
+                      : 'text-white/65 hover:text-white'
+                  }`}
+                >
+                  Get a callback
+                </button>
+              </div>
+
+              <div className="mt-2 rounded-[22px] bg-cream p-3.5 text-green-950 sm:p-4">
+                {heroPanel === 'agent' ? (
+                  <AgentLookupForm compact />
+                ) : (
+                  <LandlordLeadForm id="hero-callback" />
+                )}
+              </div>
+            </div>
+
+            <div className="absolute -bottom-5 -left-5 hidden rounded-2xl bg-gold-400 px-4 py-3 text-green-950 shadow-lift sm:block">
+              <p className="text-[10px] font-extrabold uppercase tracking-wide">Never pay to view</p>
+              <p className="text-xs font-bold">Meet at the house first.</p>
+            </div>
           </div>
         </div>
 
@@ -365,12 +429,15 @@ export function HomePage() {
               Some agents do a good job. Some take a mandate, add a secret fee and leave tenants
               chasing someone who does not own the house. RentaMusha is built around the owner.
             </p>
+            <Link to="/agents" className="btn-gold btn-sm mt-5">
+              Check or register an agent <ArrowRight size={14} />
+            </Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             {[
               ['Owner or written mandate', 'We ask who controls the property before we publish.'],
-              ['No hidden markups', 'The rent you set is the rent the tenant sees.'],
-              ['Report and we act', 'False ownership or fake photos are taken down.']
+              ['Agent code in public', 'Tenants check the phone number or code before they call.'],
+              ['No viewing fees', 'Paying to join a WhatsApp group is not how this works.']
             ].map(([title, body]) => (
               <div key={title} className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
                 <BadgeCheck size={18} className="text-gold-300" />
@@ -378,6 +445,34 @@ export function HomePage() {
                 <p className="mt-1 text-xs leading-relaxed text-white/60">{body}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="container-x py-10 lg:py-12">
+        <div className="grid gap-5 rounded-3xl bg-gold-50 p-5 ring-1 ring-gold-400/30 sm:p-7 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-gold-800">
+              Do not lose your deposit
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-semibold text-green-950 sm:text-3xl">
+              The WhatsApp group trap.
+            </h2>
+          </div>
+          <div>
+            <p className="text-sm leading-relaxed text-ink/75">
+              If someone asks for money to join a group, book a viewing or reserve a house you have
+              not seen, stop. Check the agent in the registry, ask for the owner mandate and meet at
+              the property in daylight.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link to="/agents" className="btn-primary btn-sm">
+                Check an agent <ArrowRight size={14} />
+              </Link>
+              <Link to="/safety" className="btn-outline btn-sm">
+                Safety guide <AlertTriangle size={14} />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -470,6 +565,26 @@ export function HomePage() {
       </section>
 
       <section className="container-x py-10 lg:py-12">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-green-50 px-5 py-5 ring-1 ring-green-900/10 sm:flex-row sm:items-center sm:px-7">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">
+              Know someone looking for a home?
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-semibold text-green-950">
+              Recommend a good tenant privately.
+            </h2>
+            <p className="mt-1 text-sm text-green-900/70">
+              Neighbours can vouch for someone they know, with permission. Nothing is published as a
+              public review.
+            </p>
+          </div>
+          <Link to="/recommend-tenant" className="btn-primary shrink-0">
+            <Users size={15} /> Recommend a tenant <ArrowRight size={15} />
+          </Link>
+        </div>
+      </section>
+
+      <section className="container-x pb-12">
         <div className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-green-950 px-5 py-5 text-white sm:flex-row sm:items-center sm:px-7">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-gold-300">

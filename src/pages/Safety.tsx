@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
-import { AlertTriangle, CheckCircle2, Flag, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Flag, ShieldCheck, Users } from 'lucide-react'
 import { SAFETY_TIPS } from '../lib/content'
 
 const redFlags = [
   'The rent is far below the market for the suburb.',
   'The “landlord” refuses a viewing or says they are out of the country.',
   'They ask for EcoCash before you have seen the house.',
+  'They ask you to pay to join a WhatsApp viewing group.',
   'Photos look like a hotel or appear on other websites.',
   'They pressure you to pay today because “someone else wants it”.',
   'They will not share a rates bill, title deed or owner mandate.'
@@ -13,7 +14,7 @@ const redFlags = [
 
 const checklist = [
   'View the house in person, in daylight.',
-  'Meet the owner or a registered agent and ask for ID.',
+  'Meet the owner or a registered agent and check their code.',
   'Ask for the rates bill or title deed and check the address.',
   'Take photos of the house and the meter readings.',
   'Get a written receipt for every payment.',
@@ -41,6 +42,32 @@ export function SafetyPage() {
           RentaMusha rule: only the owner or a registered agent with a written mandate may list a
           house. If someone cannot prove that, report the listing.
         </p>
+        <div className="mx-auto mt-4 max-w-2xl rounded-2xl bg-green-950 p-5 text-left text-white">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-gold-300">
+            Before you send any money
+          </p>
+          <p className="mt-1 text-sm font-extrabold">Check the agent's phone number or code here.</p>
+          <p className="mt-1 text-xs leading-relaxed text-white/65">
+            The public check shows whether the agent is verified and linked to an owner. It never
+            shows the owner's phone number.
+          </p>
+          <Link to="/agents" className="btn-gold btn-sm mt-3">
+            Check an agent
+          </Link>
+        </div>
+
+        <div className="mx-auto mt-3 max-w-2xl rounded-2xl bg-white p-5 text-left ring-1 ring-black/5">
+          <p className="flex items-center gap-2 text-sm font-extrabold text-green-950">
+            <Users size={16} className="text-green-700" /> Landlords: know a good tenant?
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">
+            A neighbour can recommend someone privately, with that person's permission. The details
+            go to the landlord and our team, never to a public review.
+          </p>
+          <Link to="/recommend-tenant" className="btn-outline btn-sm mt-3">
+            Recommend a tenant
+          </Link>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-2">

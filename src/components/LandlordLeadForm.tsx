@@ -29,6 +29,7 @@ export function LandlordLeadForm({ id = 'callback' }: { id?: string }) {
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [suburb, setSuburb] = useState('')
+  const [otherSuburb, setOtherSuburb] = useState('')
   const [properties, setProperties] = useState('')
   const [message, setMessage] = useState('')
   const [website, setWebsite] = useState('')
@@ -58,7 +59,7 @@ export function LandlordLeadForm({ id = 'callback' }: { id?: string }) {
         fullName: fullName.trim(),
         phone: phone.trim(),
         email: email.trim(),
-        suburb,
+        suburb: suburb === 'Other' ? otherSuburb.trim() : suburb,
         properties: properties ? Number(properties) : null,
         message: message.trim()
       })
@@ -182,6 +183,16 @@ export function LandlordLeadForm({ id = 'callback' }: { id?: string }) {
               ))}
               <option value="Other">Other / outside Harare</option>
             </select>
+            {suburb === 'Other' && (
+              <input
+                className={`${inputClass} mt-2`}
+                value={otherSuburb}
+                onChange={(event) => setOtherSuburb(event.target.value)}
+                placeholder="Type your area"
+                maxLength={120}
+                required
+              />
+            )}
           </Field>
           <Field label="How many properties?">
             <select

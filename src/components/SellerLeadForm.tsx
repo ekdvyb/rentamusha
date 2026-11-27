@@ -28,6 +28,7 @@ export function SellerLeadForm({ id = 'seller-callback' }: { id?: string }) {
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [suburb, setSuburb] = useState('')
+  const [otherSuburb, setOtherSuburb] = useState('')
   const [askingPrice, setAskingPrice] = useState('')
   const [timeline, setTimeline] = useState('')
   const [message, setMessage] = useState('')
@@ -64,7 +65,7 @@ export function SellerLeadForm({ id = 'seller-callback' }: { id?: string }) {
         fullName: fullName.trim(),
         phone: phone.trim(),
         email: email.trim(),
-        suburb,
+        suburb: suburb === 'Other' ? otherSuburb.trim() : suburb,
         message: extra,
         source: 'sell-your-home'
       })
@@ -184,6 +185,16 @@ export function SellerLeadForm({ id = 'seller-callback' }: { id?: string }) {
               ))}
               <option value="Other">Other / outside Harare</option>
             </select>
+            {suburb === 'Other' && (
+              <input
+                className={`${inputClass} mt-2`}
+                value={otherSuburb}
+                onChange={(event) => setOtherSuburb(event.target.value)}
+                placeholder="Type your area"
+                maxLength={120}
+                required
+              />
+            )}
           </Field>
           <Field label="Asking price (USD)" hint="Optional. A rough figure is fine.">
             <input

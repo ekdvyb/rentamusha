@@ -11,9 +11,11 @@ import {
   PlusCircle,
   Search,
   ShieldCheck,
-  User as UserIcon
+  User as UserIcon,
+  Users
 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
+import { useUnreadCount } from '../lib/unread'
 import { cn } from '../lib/format'
 import { SITE } from '../lib/content'
 import { Logo } from './Logo'
@@ -22,9 +24,10 @@ import { Avatar } from './ui'
 const desktopLinks = [
   { to: '/search', label: 'Browse homes' },
   { to: '/list-your-property', label: 'For landlords' },
+  { to: '/agents', label: 'Check an agent' },
+  { to: '/recommend-tenant', label: 'Recommend tenant' },
   { to: '/sell-your-home', label: 'Sell your home' },
-  { to: '/safety', label: 'Safety' },
-  { to: '/support', label: 'Support us' }
+  { to: '/safety', label: 'Safety' }
 ]
 
 function HeaderLink({ to, label }: { to: string; label: string }) {
@@ -43,7 +46,7 @@ function HeaderLink({ to, label }: { to: string; label: string }) {
   )
 }
 
-function ProfileMenu() {
+function ProfileMenu({ unread }: { unread: number }) {
   const { profile, signOut } = useAuth()
   const [open, setOpen] = useState(false)
   const location = useLocation()
@@ -91,7 +94,9 @@ function ProfileMenu() {
               <MenuLink to="/list-your-property" icon={<PlusCircle size={15} />} label="List a property" />
             )}
             <MenuLink to="/saved" icon={<Heart size={15} />} label="Saved homes" />
-            <MenuLink to="/inbox" icon={<Inbox size={15} />} label="Messages" />
+            <MenuLink to="/inbox" icon={<Inbox size={15} />} label="Messages" badge={unread} />
+            <MenuLink to="/agents" icon={<ShieldCheck size={15} />} label="Check an agent" />
+            <MenuLink to="/recommend-tenant" icon={<Users size={15} />} label="Recommend a tenant" />
             {profile?.role === 'admin' && (
               <MenuLink to="/admin" icon={<ShieldCheck size={15} />} label="Admin" />
             )}
@@ -109,13 +114,30 @@ function ProfileMenu() {
   )
 }
 
-function MenuLink({ to, icon, label }: { to: string; icon: ReactNode; label: string }) {
+function MenuLink({
+  to,
+  icon,
+  label,
+  badge = 0
+}: {
+  to: string
+  icon: ReactNode
+  label: string
+  badge?: number
+}) {
   return (
     <Link
       to={to}
       className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold text-green-950 transition hover:bg-green-50"
     >
-      <span className="text-green-700">{icon}</span>
+      <span className="relative text-green-700">
+        {icon}
+        {badge > 0 && (
+          <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-gold-400 px-1 text-[9px] font-extrabold text-green-950">
+            {badge > 9 ? '9+' : badge}
+          </span>
+        )}
+      </span>
       {label}
     </Link>
   )
@@ -125,12 +147,14 @@ function MobileTab({
   to,
   icon,
   label,
-  end
+  end,
+  badge = 0
 }: {
   to: string
   icon: ReactNode
   label: string
   end?: boolean
+  badge?: number
 }) {
   return (
     <NavLink
@@ -143,7 +167,14 @@ function MobileTab({
         )
       }
     >
-      {icon}
+      <span className="relative">
+        {icon}
+        {badge > 0 && (
+          <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold-400 px-1 text-[9px] font-extrabold text-green-950">
+            {badge > 9 ? '9+' : badge}
+          </span>
+        )}
+      </span>
       <span>{label}</span>
     </NavLink>
   )
@@ -151,6 +182,7 @@ function MobileTab({
 
 export function Layout() {
   const { session, profile, loading, configured } = useAuth()
+  const unread = useUnreadCount()
   const isLandlord = profile?.role === 'landlord' || profile?.role === 'admin'
   const listTarget = isLandlord ? '/dashboard/new' : '/list-your-property'
   const listLabel = isLandlord ? 'Add property' : 'List your property'
@@ -179,7 +211,7 @@ export function Layout() {
             {loading ? (
               <span className="h-9 w-24 animate-pulse rounded-full bg-sand" />
             ) : session ? (
-              <ProfileMenu />
+              <ProfileMenu unread={unread} />
             ) : (
               <>
                 <Link to="/login" className="btn-ghost btn-sm hidden sm:inline-flex">
@@ -217,6 +249,8 @@ export function Layout() {
               <FooterLink to="/search">Browse homes</FooterLink>
               <FooterLink to="/saved">Saved homes</FooterLink>
               <FooterLink to="/inbox">Messages</FooterLink>
+              <FooterLink to="/agents">Check an agent</FooterLink>
+              <FooterLink to="/recommend-tenant">Recommend a tenant</FooterLink>
               <FooterLink to="/safety">Scam safety guide</FooterLink>
             </ul>
           </div>
@@ -228,6 +262,7 @@ export function Layout() {
               <FooterLink to="/sell-your-home">Sell your home</FooterLink>
               <FooterLink to="/dashboard">Landlord dashboard</FooterLink>
               <FooterLink to="/support">Why it is free</FooterLink>
+              <FooterLink to="/agents">Register as an agent</FooterLink>
               <FooterLink to="/list-your-property">Landlord FAQ</FooterLink>
             </ul>
           </div>
@@ -271,7 +306,7 @@ export function Layout() {
             </span>
             <span>List</span>
           </Link>
-          <MobileTab to="/inbox" icon={<Inbox size={20} />} label="Inbox" />
+          <MobileTab to="/inbox" icon={<Inbox size={20} />} label="Inbox" badge={unread} />
           <MobileTab
             to={session ? '/profile' : '/login'}
             icon={<UserIcon size={20} />}

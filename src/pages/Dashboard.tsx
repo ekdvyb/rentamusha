@@ -9,19 +9,22 @@ import {
   Pencil,
   PlusCircle,
   RotateCcw,
-  Trash2
+  Trash2,
+  Users
 } from 'lucide-react'
 import {
   deleteListing,
+  fetchLandlordRecommendations,
   fetchMyListings,
   photoUrl,
   renewListing,
-  setListingStatus
+  setListingStatus,
+  setTenantRecommendationStatus
 } from '../lib/api'
 import { money, safeError, timeAgo } from '../lib/format'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../lib/toast'
-import type { Listing, ListingPhoto } from '../lib/types'
+import type { Listing, ListingPhoto, TenantRecommendation } from '../lib/types'
 import { SafeImage } from '../components/SafeImage'
 import { EmptyState, PageLoader, StatusBadge, VerifiedBadge } from '../components/ui'
 
@@ -31,15 +34,18 @@ export function DashboardPage() {
   const { profile } = useAuth()
   const toast = useToast()
   const [listings, setListings] = useState<MyListing[]>([])
+  const [recommendations, setRecommendations] = useState<TenantRecommendation[]>([])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
 
   useEffect(() => {
     if (!profile) return
     let active = true
-    fetchMyListings(profile.id)
-      .then((rows) => {
-        if (active) setListings(rows)
+    Promise.all([fetchMyListings(profile.id), fetchLandlordRecommendations()])
+      .then(([rows, recommendationRows]) => {
+        if (!active) return
+        setListings(rows)
+        setRecommendations(recommendationRows)
       })
       .catch((error) => {
         if (active) toast(safeError(error), 'error')
@@ -54,8 +60,25 @@ export function DashboardPage() {
 
   async function refresh() {
     if (!profile) return
-    const rows = await fetchMyListings(profile.id)
+    const [rows, recommendationRows] = await Promise.all([
+      fetchMyListings(profile.id),
+      fetchLandlordRecommendations()
+    ])
     setListings(rows)
+    setRecommendations(recommendationRows)
+  }
+
+  async function updateRecommendation(item: TenantRecommendation, status: 'contacted' | 'shared' | 'closed') {
+    setBusyId(item.id)
+    try {
+      await setTenantRecommendationStatus(item.id, status)
+      await refresh()
+      toast(`Recommendation marked ${status}.`)
+    } catch (error) {
+      toast(safeError(error), 'error')
+    } finally {
+      setBusyId(null)
+    }
   }
 
   async function markRented(listing: MyListing) {
@@ -165,6 +188,80 @@ export function DashboardPage() {
         <Stat label="Rented" value={rentedCount} tone="blue" />
         <Stat label="Total views" value={totalViews} tone="plain" />
       </div>
+
+      {recommendations.length > 0 && (
+        <section className="mt-8">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-green-700">
+                Neighbour recommendations
+              </p>
+              <h2 className="mt-1 flex items-center gap-2 text-lg font-extrabold text-green-950">
+                <Users size={17} className="text-green-700" /> People neighbours vouch for
+              </h2>
+              <p className="mt-1 text-xs text-muted">
+                Private referrals for your homes. They are not public reviews.
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-muted">{recommendations.length} shown</span>
+          </div>
+
+          <div className="mt-3 space-y-3">
+            {recommendations.map((item) => (
+              <div key={item.id} className="card p-4 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-green-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-green-700">
+                        {item.status}
+                      </span>
+                      <span className="rounded-full bg-sand px-2.5 py-1 font-mono text-[10px] font-extrabold text-green-900">
+                        {item.reference_code}
+                      </span>
+                      <span className="text-xs font-bold text-muted">{timeAgo(item.created_at)}</span>
+                    </div>
+                    <h3 className="mt-2 text-sm font-extrabold text-green-950">{item.tenant_name}</h3>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {item.tenant_phone} · {item.tenant_email || 'no tenant email'} ·{' '}
+                      {[item.bedrooms ? `${item.bedrooms} bed` : '', item.budget_usd != null ? `${money(item.budget_usd)}/month` : '']
+                        .filter(Boolean)
+                        .join(' · ') || 'needs not specified'}
+                    </p>
+                    <p className="mt-1 text-xs text-muted">
+                      Recommended by {item.recommender_name} · {item.recommender_phone}
+                    </p>
+                    <p className="mt-2 rounded-xl bg-sand px-3 py-2 text-xs leading-relaxed text-ink/80">
+                      {item.reason}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {item.status !== 'contacted' && (
+                      <button
+                        type="button"
+                        className="btn-outline btn-sm"
+                        disabled={busyId === item.id}
+                        onClick={() => void updateRecommendation(item, 'contacted')}
+                      >
+                        Mark contacted
+                      </button>
+                    )}
+                    {item.status !== 'closed' && (
+                      <button
+                        type="button"
+                        className="btn-outline btn-sm"
+                        disabled={busyId === item.id}
+                        onClick={() => void updateRecommendation(item, 'closed')}
+                      >
+                        Close
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="mt-8">
         <div className="flex items-center justify-between gap-3">

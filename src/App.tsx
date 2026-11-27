@@ -8,6 +8,8 @@ import { RequireAdmin, RequireAuth, RequireLandlord } from './components/guards'
 import { HomePage } from './pages/Home'
 import { ListPropertyPage } from './pages/ListProperty'
 import { SellHomePage } from './pages/SellHome'
+import { AgentsPage } from './pages/Agents'
+import { RecommendTenantPage } from './pages/RecommendTenant'
 import { SearchPage } from './pages/Search'
 import { ListingDetailPage } from './pages/ListingDetail'
 import { LoginPage } from './pages/Login'
@@ -44,6 +46,8 @@ export default function App() {
                 <Route path="search" element={<SearchPage />} />
                 <Route path="list-your-property" element={<ListPropertyPage />} />
                 <Route path="sell-your-home" element={<SellHomePage />} />
+                <Route path="agents" element={<AgentsPage />} />
+                <Route path="recommend-tenant" element={<RecommendTenantPage />} />
                 <Route path="listing/:id" element={<ListingDetailPage />} />
                 <Route path="login" element={<LoginPage />} />
                 <Route path="support" element={<SupportPage />} />
