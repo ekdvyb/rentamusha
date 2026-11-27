@@ -21,3 +21,5 @@ release/
 *.jks
 *.keystore
 keystore.properties
+.vercel
+.env*
