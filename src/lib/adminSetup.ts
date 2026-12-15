@@ -1,22 +1,16 @@
 /**
  * Super admin onboarding for the founder email.
  *
- * The first sign-in creates the account with the starter password below. The
- * admin console then offers a change-password form so the founder can replace
- * it immediately. The database trigger in
+ * The first sign-in lets the founder choose a password for the new account.
+ * The database trigger in
  * supabase/migrations/20261127220000_super_admin.sql promotes this one email
  * to a protected admin; browser metadata cannot grant admin rights.
- *
- * SECURITY: the starter password is temporary by design. Change it on first
- * login and remove STARTER_SUPER_ADMIN_PASSWORD from this file after launch.
  */
 
 import { SITE } from './content'
 import { siteUrl, supabase } from './supabase'
 
 export const SUPER_ADMIN_EMAIL = SITE.founder.email.toLowerCase()
-export const STARTER_SUPER_ADMIN_PASSWORD = '[REDACTED]'
-const STARTER_FLAG_KEY = 'rentamusha:starter-password'
 
 export function isSuperAdminEmail(value?: string | null): boolean {
   return (value ?? '').trim().toLowerCase() === SUPER_ADMIN_EMAIL
@@ -28,30 +22,6 @@ export function adminPasswordError(password: string): string | null {
     return 'Include at least one letter and one number.'
   }
   return null
-}
-
-export function isStarterPasswordActive(): boolean {
-  try {
-    return localStorage.getItem(STARTER_FLAG_KEY) === 'active'
-  } catch {
-    return false
-  }
-}
-
-export function markStarterPasswordActive() {
-  try {
-    localStorage.setItem(STARTER_FLAG_KEY, 'active')
-  } catch {
-    // Private browsing can block storage; the change form still works.
-  }
-}
-
-export function clearStarterPasswordFlag() {
-  try {
-    localStorage.removeItem(STARTER_FLAG_KEY)
-  } catch {
-    // Ignore.
-  }
 }
 
 /**
@@ -68,18 +38,17 @@ export async function superAdminAccountExists(email: string): Promise<boolean> {
   return Boolean(data)
 }
 
-/** Creates the founder auth user with the starter password. Returns true if signed in. */
-export async function createSuperAdminAccount(): Promise<boolean> {
+/** Creates the founder auth user with the password they choose. */
+export async function createSuperAdminAccount(password: string): Promise<boolean> {
   const { data, error } = await supabase.auth.signUp({
     email: SUPER_ADMIN_EMAIL,
-    password: STARTER_SUPER_ADMIN_PASSWORD,
+    password,
     options: {
       data: { full_name: SITE.founder.name },
       emailRedirectTo: siteUrl
     }
   })
   if (error) throw error
-  markStarterPasswordActive()
   return Boolean(data.session)
 }
 
@@ -87,5 +56,4 @@ export async function createSuperAdminAccount(): Promise<boolean> {
 export async function changeAdminPassword(next: string): Promise<void> {
   const { error } = await supabase.auth.updateUser({ password: next })
   if (error) throw error
-  clearStarterPasswordFlag()
 }

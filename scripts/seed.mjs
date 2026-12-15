@@ -4,10 +4,9 @@
 //   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=... npm run seed
 //
 // Normally the founder signs in with elviskwaramba@gmail.com on the login
-// screen; the app creates the account with the starter password [REDACTED]
-// and the admin console offers a password change. This script is the
-// emergency/CI path and promotes that email to a protected super admin. Apply
-// the super admin migration first (supabase db push).
+// screen and chooses a password for the protected super admin account. This
+// script is the emergency/CI path and promotes that email to a protected super
+// admin. Apply the super admin migration first (supabase db push).
 //
 // This script does NOT create fake listings or upload stock photos.
 // Real landlords create their own accounts and listings through the site.

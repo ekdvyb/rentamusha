@@ -43,9 +43,7 @@ import {
 } from '../lib/api'
 import {
   adminPasswordError,
-  changeAdminPassword,
-  isStarterPasswordActive,
-  STARTER_SUPER_ADMIN_PASSWORD
+  changeAdminPassword
 } from '../lib/adminSetup'
 import { formatDate, money, safeError, timeAgo } from '../lib/format'
 import { useAuth } from '../lib/auth'
@@ -97,7 +95,6 @@ export function AdminPage() {
   const [confirmNewPassword, setConfirmNewPassword] = useState('')
   const [passwordError, setPasswordError] = useState('')
   const [changingPassword, setChangingPassword] = useState(false)
-  const [starterPasswordActive, setStarterPasswordActive] = useState(isStarterPasswordActive())
   const [listings, setListings] = useState<AdminListing[]>([])
   const [leads, setLeads] = useState<LandlordLead[]>([])
   const [agents, setAgents] = useState<AgentRecord[]>([])
@@ -204,7 +201,6 @@ export function AdminPage() {
     setChangingPassword(true)
     try {
       await changeAdminPassword(newPassword)
-      setStarterPasswordActive(false)
       setNewPassword('')
       setConfirmNewPassword('')
       toast('Password changed. Use it next time you log in.')
@@ -298,31 +294,17 @@ export function AdminPage() {
       </div>
 
       {profile?.is_super_admin && (
-        <section
-          className={`mt-5 rounded-2xl p-4 sm:p-5 ${
-            starterPasswordActive
-              ? 'bg-gold-50 ring-2 ring-gold-400'
-              : 'bg-white ring-1 ring-black/5'
-          }`}
-        >
+        <section className="mt-5 rounded-2xl bg-white p-4 ring-1 ring-black/5 sm:p-5">
           <div className="flex items-start gap-3">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-900 text-gold-300">
               <KeyRound size={18} />
             </span>
             <div>
               <h2 className="text-sm font-extrabold text-green-950">
-                {starterPasswordActive ? 'Change your starter password now' : 'Change super admin password'}
+                Change super admin password
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-muted">
-                {starterPasswordActive ? (
-                  <>
-                    This account was created with the temporary password{' '}
-                    <strong>{STARTER_SUPER_ADMIN_PASSWORD}</strong>. Replace it before you continue.
-                    Use at least 8 characters with a letter and a number.
-                  </>
-                ) : (
-                  'Choose a strong password. You will need it the next time you log in at /#/login.'
-                )}
+                Choose a strong password. You will need it the next time you log in at /#/login.
               </p>
             </div>
           </div>
@@ -512,9 +494,9 @@ export function AdminPage() {
                 role key and the Android signing keystore stay outside the repository.
               </p>
               <p>
-                <strong className="text-green-950">Hosting.</strong> This build can go to GitHub
-                Cloudflare Pages or any static HTTPS host. When you move to a custom domain, keep HTTPS and update
-                the Supabase redirect URLs.
+                <strong className="text-green-950">Hosting.</strong> The website deploys to GitHub
+                Pages through GitHub Actions. Keep HTTPS enabled on the custom domain and update
+                the Supabase redirect URLs when the site URL changes.
               </p>
             </div>
             <div className="mt-4 rounded-xl bg-green-50 px-3 py-2 text-[11px] font-semibold text-green-900">

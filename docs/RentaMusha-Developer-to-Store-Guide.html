@@ -117,7 +117,7 @@ hr { border: 0; border-top: 0.5pt solid #d9e4de; margin: 12pt 0; }
 </head>
 <body>
 
-<div class="callout warn"><b>Current hosting update:</b> the source repository is now private and web hosting has moved to Cloudflare Pages at https://rentamusha.pages.dev/. GitHub Pages references below are historical and no longer active.</div>
+<div class="callout warn"><b>Deployment update:</b> the website deploys to GitHub Pages through <code>.github/workflows/deploy.yml</code>. Use the repository README for current deployment and DNS instructions; some historical notes in this guide may be outdated.</div>
 
 <section class="cover">
   <div class="cover-inner">
@@ -129,7 +129,7 @@ hr { border: 0; border-top: 0.5pt solid #d9e4de; margin: 12pt 0; }
       <div><b>Version</b>1.0, 27 November 2026</div>
       <div><b>App version</b>0.1.0, versionCode 1</div>
       <div><b>Canonical site</b>https://rentamusha.co.zw/</div>
-      <div><b>Current live link</b>https://rentamusha.pages.dev/</div>
+      <div><b>Production URL</b>https://rentamusha.co.zw/</div>
       <div><b>Repository</b>github.com/ekdvyb/rentamusha</div>
       <div><b>Status</b>Harare pilot, free at launch</div>
       <div><b>Audience</b>Founder, developer, release manager</div>
@@ -145,7 +145,7 @@ hr { border: 0; border-top: 0.5pt solid #d9e4de; margin: 12pt 0; }
     <li>System architecture<span>Stack, repository layout, routes, data model, security model and admin tools.</span></li>
     <li>Local development setup<span>Prerequisites, environment variables, commands and safe handling of keys.</span></li>
     <li>Supabase setup and operations<span>Migrations, auth, storage, RLS, RPCs, admin bootstrap and daily care.</span></li>
-    <li>Web deployment and custom domain<span>Cloudflare Pages deployment, DNS records, HTTPS, verification and troubleshooting.</span></li>
+    <li>Web deployment and custom domain<span>GitHub Pages Actions deployment, DNS records, HTTPS, verification and troubleshooting.</span></li>
     <li>Android release build<span>Keystore, Capacitor sync, Gradle, signed AAB and APK, verification and checksums.</span></li>
     <li>Google Play Store submission<span>Store listing copy, graphics, data safety, app access, testing, rollout and updates.</span></li>
     <li>Marketing asset pack<span>Store screenshots, social posts, wallpapers, flyer and content rules.</span></li>
@@ -154,7 +154,7 @@ hr { border: 0; border-top: 0.5pt solid #d9e4de; margin: 12pt 0; }
     <li>Operations runbook and launch checklist<span>Preflight, secrets, monitoring, rollback and one-command reference.</span></li>
     <li>Appendix<span>Exact paths, URLs, official references and release record.</span></li>
   </ol>
-  <p class="footer-note">This document describes the RentaMusha pilot. The canonical site is https://rentamusha.co.zw/, but DNS is still pending. Until DNS points to Cloudflare Pages, the published live link is https://rentamusha.pages.dev/. Verify live console settings before each release because platform rules and dashboard labels change.</p>
+  <p class="footer-note">This document describes the RentaMusha pilot. The canonical site is https://rentamusha.co.zw/. Confirm GitHub Pages deployment, DNS and HTTPS in the live settings before announcing the domain.</p>
 </section>
 
 <section class="chapter">
@@ -216,7 +216,7 @@ hr { border: 0; border-top: 0.5pt solid #d9e4de; margin: 12pt 0; }
     <tr><td>Maps</td><td>Leaflet and OpenStreetMap</td><td>Approximate pins only.</td></tr>
     <tr><td>Icons</td><td>Lucide</td><td>No proprietary icon licence needed.</td></tr>
     <tr><td>Backend</td><td>Supabase Auth, Postgres, Storage, Realtime</td><td>Anon key in the client, service-role key never shipped.</td></tr>
-    <tr><td>Hosting</td><td>GitHub Pages via GitHub Actions</td><td>Canonical custom domain is rentamusha.co.zw.</td></tr>
+    <tr><td>Hosting</td><td>GitHub Pages via GitHub Actions</td><td>Canonical apex custom domain is rentamusha.co.zw.</td></tr>
     <tr><td>PWA</td><td>vite-plugin-pwa</td><td>Installable shell and offline app shell.</td></tr>
     <tr><td>Android</td><td>Capacitor 8</td><td>Package com.rentamusha.app, signed AAB and APK.</td></tr>
   </table>
@@ -348,7 +348,7 @@ npm run android:open # open Android project in Android Studio</code></pre>
     <tr><td>URL</td><td>https://drpdcwpeuqpafodphlfy.supabase.co</td></tr>
     <tr><td>Region</td><td>eu-central-1, Frankfurt</td></tr>
     <tr><td>Auth site URL</td><td>https://rentamusha.co.zw/</td></tr>
-    <tr><td>Redirect allowlist</td><td>https://rentamusha.co.zw/**, https://ekdvyb.github.io/rentamusha/**, http://localhost:5173/**</td></tr>
+    <tr><td>Redirect allowlist</td><td>https://rentamusha.co.zw/**, http://localhost:5173/**</td></tr>
   </table>
 
   <h2>4.2 Apply migrations</h2>
@@ -404,7 +404,7 @@ npm run seed</code></pre>
 <section class="chapter">
   <h1>Chapter 5. Web deployment and custom domain</h1>
 
-  <div class="callout"><b>Current hosting state:</b> the site is published and working at https://ekdvyb.github.io/rentamusha/ while DNS for rentamusha.co.zw is still being arranged. The custom domain remains the canonical URL in app copy, SEO tags, store listings and marketing. While the Pages path is live, the repository variable <code>VITE_BASE</code> is temporarily set to <code>/rentamusha/</code> so assets load under the repository path. When the custom domain serves the site, set <code>VITE_BASE</code> to <code>/</code> and redeploy.</div>
+  <div class="callout"><b>Current hosting setup:</b> GitHub Actions builds and deploys <code>dist</code> to GitHub Pages on pushes to <code>main</code>. The production custom domain is <code>rentamusha.co.zw</code>; the workflow builds with <code>VITE_BASE=/</code>. Set the custom domain in repository Pages settings; GitHub Actions ignores the <code>CNAME</code> file in the artifact. Verify Pages settings and DNS before announcing the site.</div>
 
   <h2>5.1 Repository variables</h2>
   <p>In GitHub, open Settings, Secrets and variables, Actions, Variables. Add:</p>
@@ -412,7 +412,7 @@ npm run seed</code></pre>
     <tr><th>Variable</th><th>Current value</th><th>Notes</th></tr>
     <tr><td><code>VITE_SUPABASE_URL</code></td><td>https://drpdcwpeuqpafodphlfy.supabase.co</td><td>Public project URL.</td></tr>
     <tr><td><code>VITE_SUPABASE_ANON_KEY</code></td><td>anon key</td><td>Public anon key, protected by RLS.</td></tr>
-    <tr><td><code>VITE_BASE</code></td><td><code>/rentamusha/</code> now, then <code>/</code> after DNS</td><td>Temporary Pages base now. Switch to <code>/</code> only when the custom domain resolves and serves the site.</td></tr>
+    <tr><td><code>VITE_BASE</code></td><td><code>/</code></td><td>GitHub Actions sets the root base for the custom domain.</td></tr>
     <tr><td><code>VITE_GOOGLE_AUTH</code></td><td><code>false</code> until configured</td><td>Set to true only after Google OAuth works.</td></tr>
   </table>
   <p>In Settings, Pages, set Build and deployment Source to GitHub Actions. Every push to <code>main</code> runs the workflow, builds <code>dist</code> and deploys it.</p>
@@ -423,10 +423,10 @@ git commit -m "Release note"
 git push origin main
 gh run list --limit 3
 gh run watch RUN_ID --exit-status</code></pre>
-  <p>After the run succeeds, verify <code>dist/CNAME</code>, the canonical link in <code>dist/index.html</code> and the live site. The published live link is https://ekdvyb.github.io/rentamusha/. Check that asset URLs start with <code>/rentamusha/assets/</code> while the Pages path is in use. If they start with <code>/assets/</code>, the build used the wrong base and the app will look blank. The current Pages deployment was verified with a successful page load after the base was corrected.</p>
+  <p>After the workflow succeeds, verify the canonical link in <code>dist/index.html</code> and the custom-domain site. Asset URLs should start with <code>/assets/</code> for the apex custom domain. The build output must retain the root base path.</p>
 
   <h2>5.3 Configure rentamusha.co.zw</h2>
-  <div class="callout warn"><b>Important:</b> the repo file <code>public/CNAME</code> records the intended domain, but the deploy source is GitHub Actions. GitHub ignores a CNAME file in the repository for Actions deployments. You must set the custom domain in repository Settings, Pages, Custom domain.</div>
+  <div class="callout warn"><b>Important:</b> set the custom domain in repository Settings, Pages, Custom domain. GitHub Pages ignores CNAME files in Actions artifacts, so <code>public/CNAME</code> is not a substitute for that setting. Configure the DNS records at the registrar after adding the domain in GitHub.</div>
 
   <h3>Step 1, verify the domain in GitHub</h3>
   <ol>
@@ -449,32 +449,26 @@ gh run watch RUN_ID --exit-status</code></pre>
 2606:50c0:8002::153
 2606:50c0:8003::153</code></pre>
 
-  <h3>Step 3, add the www redirect</h3>
-  <table>
-    <tr><th>Type</th><th>Name</th><th>Value</th></tr>
-    <tr><td>CNAME</td><td>www</td><td>ekdvyb.github.io</td></tr>
-  </table>
-  <p>The value must be the user site, without the repository name. With the custom domain set to the apex, GitHub redirects <code>www.rentamusha.co.zw</code> to <code>rentamusha.co.zw</code>.</p>
+  <h3>Step 3, keep the domain apex-only</h3>
+  <p>This launch uses <code>rentamusha.co.zw</code> only. Do not add a <code>www</code> record unless the product's canonical-domain decision changes.</p>
 
   <h3>Step 4, enforce HTTPS</h3>
   <p>Wait for DNS to propagate, then in Settings, Pages select Enforce HTTPS. The option can take up to 24 hours to appear. Do not continue with mixed content warnings.</p>
 
   <h3>Step 5, verify from a terminal</h3>
   <pre><code>dig rentamusha.co.zw +noall +answer -t A
-dig www.rentamusha.co.zw +nostats +nocomments +nocmd
-curl -sSIL https://rentamusha.co.zw/
-curl -sSIL https://www.rentamusha.co.zw/</code></pre>
-  <p>Expected: four GitHub Pages A addresses for the apex, a CNAME chain for www, HTTP 200 responses, and HTTPS on both hosts.</p>
+curl -sSIL https://rentamusha.co.zw/</code></pre>
+  <p>Expected: four GitHub Pages A addresses resolve for the apex, the site returns HTTP 200, and HTTPS is active.</p>
 
   <h3>Step 6, recheck Supabase auth</h3>
-  <p>Site URL and redirects were already configured for this domain. If you choose <code>www</code> as the canonical host instead, update both the site URL and the redirect allowlist, then update <code>index.html</code>, app copy and marketing links.</p>
+  <p>Set the Site URL to <code>https://rentamusha.co.zw/</code> and ensure the redirect allowlist includes the apex domain and localhost.</p>
 
   <h2>5.4 Domain troubleshooting</h2>
   <table>
     <tr><th>Symptom</th><th>Check</th></tr>
     <tr><td>Host does not resolve</td><td>DNS not added or still propagating. Wait and re-run dig.</td></tr>
     <tr><td>404 from GitHub</td><td>Custom domain not saved in Pages settings, or workflow failed.</td></tr>
-    <tr><td>Cannot enable HTTPS</td><td>DNS not correct yet, or a conflicting CNAME exists at the apex.</td></tr>
+    <tr><td>Cannot enable HTTPS</td><td>DNS is not correct yet or conflicting records exist at the apex.</td></tr>
     <tr><td>Wrong site appears</td><td>Another GitHub repository is using the domain. Verify and remove the conflict.</td></tr>
     <tr><td>Auth redirect fails</td><td>Site URL or redirect allowlist does not match the exact host and scheme.</td></tr>
     <tr><td>Assets load from old path</td><td><code>VITE_BASE</code> must be <code>/</code> for the custom domain.</td></tr>
@@ -543,7 +537,7 @@ sha256sum release/RentaMusha-v0.1.0.aab release/RentaMusha-v0.1.0.apk</code></pr
     <li>Signed AAB from Chapter 6.</li>
     <li>Privacy policy live at <code>https://rentamusha.co.zw/#/legal</code>.</li>
     <li>Support page live at <code>https://rentamusha.co.zw/#/support</code>.</li>
-    <li>Current working review link while DNS is pending: <code>https://ekdvyb.github.io/rentamusha/</code>. Keep the store listing URLs on the canonical custom domain and share the Pages link privately with reviewers until DNS is live.</li>
+    <li>Use <code>https://rentamusha.co.zw/</code> for reviewer access after GitHub Pages deployment, DNS and HTTPS are verified.</li>
     <li>Test and admin credentials held by the founder outside the repository.</li>
     <li>Eight real app screenshots and the feature graphic, all checked for fake data and payment details.</li>
   </ul>
@@ -979,7 +973,7 @@ npx cap open ios</code></pre>
     <tr><td>[ ]</td><td>Change the admin password and store it in the password manager.</td></tr>
     <tr><td>[ ]</td><td>Back up the Android upload keystore and signing properties outside the repo.</td></tr>
     <tr><td>[ ]</td><td>Confirm no secret, keystore, service-role key or credential file is tracked by Git.</td></tr>
-    <tr><td>[ ]</td><td>Confirm https://ekdvyb.github.io/rentamusha/ loads with assets. When DNS is ready, confirm HTTPS on the custom domain and switch <code>VITE_BASE</code> to <code>/</code>.</td></tr>
+    <tr><td>[ ]</td><td>Confirm https://rentamusha.co.zw/ loads with assets and HTTPS after the GitHub Pages workflow and DNS setup are complete.</td></tr>
     <tr><td>[ ]</td><td>Confirm Supabase site URL and redirects use the custom domain.</td></tr>
     <tr><td>[ ]</td><td>Confirm legal, safety, agents, support and recommend-tenant routes work on the live domain.</td></tr>
     <tr><td>[ ]</td><td>Confirm no payment number or bank account appears in app, bundle, docs or marketing assets.</td></tr>
@@ -1045,9 +1039,8 @@ curl -sSIL https://rentamusha.co.zw/</code></pre>
   <table>
     <tr><th>Item</th><th>Path or value</th></tr>
     <tr><td>Canonical site</td><td>https://rentamusha.co.zw/</td></tr>
-    <tr><td>Current live link</td><td>https://ekdvyb.github.io/rentamusha/</td></tr>
+    <tr><td>Production URL</td><td>https://rentamusha.co.zw/</td></tr>
     <tr><td>GitHub repository</td><td>https://github.com/ekdvyb/rentamusha</td></tr>
-    <tr><td>Pages fallback</td><td>https://ekdvyb.github.io/rentamusha/</td></tr>
     <tr><td>Pages workflow</td><td><code>.github/workflows/deploy.yml</code></td></tr>
     <tr><td>Repo CNAME</td><td><code>public/CNAME</code>, value <code>rentamusha.co.zw</code></td></tr>
     <tr><td>Supabase URL</td><td>https://drpdcwpeuqpafodphlfy.supabase.co</td></tr>
@@ -1085,8 +1078,8 @@ curl -sSIL https://rentamusha.co.zw/</code></pre>
     <tr><td>AAB checksum</td><td>7972fd1307d60791d98e2c791f54b50a98601c68427de6f59f8ff30aabfd18ee</td></tr>
     <tr><td>APK checksum</td><td>747a5078c8e41bc10a75875b9b6a5f9d2a1913012be2ecc0497235bebe07bc29</td></tr>
     <tr><td>Upload certificate SHA-256</td><td>f5634037c987e057916084fb17377b8c4df75120286385659e991af158639378</td></tr>
-    <tr><td>Pages deploy</td><td>Succeeded after commit 83f588c and again after setting <code>VITE_BASE</code> to <code>/rentamusha/</code>. Live link verified with a successful page load.</td></tr>
-    <tr><td>Custom domain</td><td>Canonical URL is set in app, docs and marketing. DNS configuration still required at the registrar. Until then use https://ekdvyb.github.io/rentamusha/.</td></tr>
+    <tr><td>Pages deploy</td><td>The GitHub Actions workflow is configured in the repository. Confirm a successful run after it is merged to <code>main</code>.</td></tr>
+    <tr><td>Custom domain</td><td>Canonical URL is set in app, docs and marketing. Configure the GitHub Pages DNS records at Webzim and verify HTTPS before public launch.</td></tr>
   </table>
 
   <p class="footer-note">End of guide.</p>

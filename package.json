@@ -14,8 +14,7 @@
     "android:sync": "cap sync android",
     "build:mobile": "VITE_BASE=/ vite build && cap sync android",
     "android:build": "npm run build:mobile && cd android && ./gradlew bundleRelease assembleRelease",
-    "android:open": "cap open android",
-    "deploy:cloudflare": "npm run build && npx --yes wrangler pages deploy dist --project-name rentamusha --branch main"
+    "android:open": "cap open android"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

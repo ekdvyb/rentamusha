@@ -3,9 +3,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ArrowRight, BadgeCheck, KeyRound, Loader2, Lock, ShieldCheck } from 'lucide-react'
 import { isSupabaseConfigured, googleAuthEnabled, siteUrl, supabase } from '../lib/supabase'
 import {
+  adminPasswordError,
   createSuperAdminAccount,
   isSuperAdminEmail,
-  STARTER_SUPER_ADMIN_PASSWORD,
   superAdminAccountExists,
   SUPER_ADMIN_EMAIL
 } from '../lib/adminSetup'
@@ -41,16 +41,18 @@ export function LoginPage() {
 
     try {
       if (setup) {
-        const signedIn = await createSuperAdminAccount()
+        const passwordProblem = adminPasswordError(password)
+        if (passwordProblem) throw new Error(passwordProblem)
+        const signedIn = await createSuperAdminAccount(password)
         if (signedIn) {
           navigate('/admin', { replace: true })
         } else {
           setSetup(false)
           setMode('signin')
           setMessage(
-            `Admin account created. Confirm your email, sign in with ${STARTER_SUPER_ADMIN_PASSWORD}, ` +
-              'then change it in /#/admin → Change super admin password.'
+            'Admin account created. Confirm your email, then sign in using the password you chose.'
           )
+          setPassword('')
         }
         return
       }
@@ -226,7 +228,7 @@ export function LoginPage() {
           </h2>
           <p className="mt-1 text-sm text-muted">
             {setup
-              ? `First time using ${SUPER_ADMIN_EMAIL}. This creates your protected admin account.`
+              ? `First time using ${SUPER_ADMIN_EMAIL}. Choose a strong password to create your protected admin account.`
               : mode === 'signin'
                 ? 'Sign in to contact landlords, save houses and see your messages.'
                 : role === 'landlord'
@@ -237,9 +239,8 @@ export function LoginPage() {
             <div className="mt-4 flex gap-2 rounded-xl bg-green-50 px-3 py-2.5 text-xs font-semibold text-green-900">
               <KeyRound size={16} className="mt-0.5 shrink-0" />
               <span>
-                Your starter password is <strong>{STARTER_SUPER_ADMIN_PASSWORD}</strong>. You land at
-                <strong> /#/admin</strong>, where you can replace it immediately. Change it before
-                you do anything else.
+                Use at least 8 characters, including a letter and a number. You can change it later
+                from the admin console.
               </span>
             </div>
           )}
@@ -271,24 +272,28 @@ export function LoginPage() {
               />
             </Field>
 
-            {!setup && (
-              <Field
-                label="Password"
+            <Field
+              label={setup ? 'Choose admin password' : 'Password'}
+              required
+              hint={
+                setup
+                  ? 'At least 8 characters, including a letter and a number.'
+                  : mode === 'signup'
+                    ? 'At least 6 characters.'
+                    : undefined
+              }
+            >
+              <input
+                className={inputClass}
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="••••••••"
+                autoComplete={setup || mode === 'signup' ? 'new-password' : 'current-password'}
                 required
-                hint={mode === 'signup' ? 'At least 6 characters.' : undefined}
-              >
-                <input
-                  className={inputClass}
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="••••••••"
-                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  required
-                  minLength={6}
-                />
-              </Field>
-            )}
+                minLength={setup ? 8 : 6}
+              />
+            </Field>
 
             {mode === 'signup' && (
               <div>

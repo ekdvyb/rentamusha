@@ -2,8 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// `VITE_BASE` is set by the GitHub Actions workflow to `/` for rentamusha.co.zw.
-// Keep it at `/` for the custom domain and local development.
+// The custom domain is served from the root path.
 export default defineConfig({
   base: process.env.VITE_BASE || '/',
   plugins: [
